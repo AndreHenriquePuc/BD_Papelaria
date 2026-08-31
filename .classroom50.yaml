@@ -1,0 +1,13 @@
+schema: "classroom50/repo-config/v1"
+classroom: "psg-ads-2026-2-p2-tiapn-6296101"
+assignment: "psg-ads-2026-2-p2-tiapn-6296"
+secret: "45x8j7ga"
+owner:
+  username: "ThiagoHenriqueMS"
+  id: 266103940
+  accepted_at: "2026-08-31T14:21:28Z"
+source:
+  owner: "ICEI-PUC-Minas-PSG-ADS-TI"
+  owner_id: 145809465
+  repo: "TIAPN-Template"
+  branch: "main"
