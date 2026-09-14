@@ -1,23 +1,25 @@
-# TÍTULO DO PROJETO
+# AUTOMAÇÃO DE PEDIDOS DE IMPRESSÃO EM UMA PAPELARIA
 
-`CURSO`
+`SISTEMAS DE INFORMAÇÃO/ANÁLISE E DESENVOLVIMENTO DE SISTEMAS`
 
-`DISCIPLINA`
+`TRABALHO INTERDISCIPLINAR: APLICAÇÕES PARA PROCESSOS DE NEGÓCIO`
 
-`SEMESTRE`
+`02/2026`
 
-Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo desenvolvido.
+Este projeto tem como objetivo principal criar um sistema de automação de pedidos de impressão em uma papelaria de pequeno porte. Já que tal processo é realizado de forma manual, ou por meio do uso de redes sociais, há uma maior probabilidade de ocorrência de erros e maior dificuldade de gerencimeneto no procedimento como um todo.
+Portanto, a solução visa proporcionar melhores condições tanto para o utilizador quanto para o funcionário do estabelecimento, uma vez que o sistema permitirá ao usuário selecionar opções pré-definidas de impressão, como tamanho da margem, impressões coloridas ou não, tamanho da folha, entre outros. Dessa forma, o colaborador ficará responsável apenas por executar o que está descrito no pedido, e o cliente terá apenas que se deslocar ao local para retirar o produto final.
 
 ## Integrantes
 
-* Nome completo do aluno 1
-* Nome completo do aluno 2
-* Nome completo do aluno 3
-* Nome completo do aluno 4
+* André Henrique Braga Dias
+* Daniel Mafia Mendes
+* Pedro Arthur Silva Senra
+* Rubens de Moura Arquina Oliveira
+* Thiago Henrique Marques Soares
 
 ## Orientador
 
-* Nome completo do professor 1
+* Juliana Padilha
 
 ## Instruções de utilização
 
