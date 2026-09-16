@@ -91,7 +91,23 @@ Para conectar o mundo de processos ao desenvolvimento de software, analisamos as
   * **Expectativas no Sistema (TO-BE):** Painel gerencial (*dashboard*) com relatórios de fluxo e alertas de permanência em tempo real.
 
 ---
+* **Persona 1: O Operacional**
+  * **Nome e Perfil:** Arthur Bernardo, 36 anos — Auxiliar de papelaria.
+  * **Papel na Organização:** Responsável por receber os pedidos e fazer as impressões.
+  * **Dores no Processo Atual (AS-IS):** Perde muito tempo procurando os pedidos no WhatsApp, se perde no meio das conversas, em caso de dúvidas na impressão, demora na resposta do usuário, cliente não especificou todos os parâmetros e perdas de informação.
+  * **Expectativas no Sistema (TO-BE):** Uma interface na qual o pedido já chega pronto e com todos os parâmetros definidos, bastando apenas executar.
 
-> ✏️ **[Atenção aluno: Apague este bloco e detalhe as personas do seu projeto aqui]**
-> 
-> *Descreva as personas identificadas no contexto da sua equipe (lembre-se de cobrir todos os papéis reais mapeados nas entrevistas), detalhando perfil, dores no processo atual (AS-IS) e o que esperam da futura aplicação (TO-BE).*
+* **Persona 2: A Gestão**
+  * **Nome e Perfil:** Camila Silva, 53 anos — Proprietária.
+  * **Papel na Organização:** Responsável por fiscalizar, contabilizar e autorizar pedidos.
+  * **Dores no Processo Atual (AS-IS):** Dificuldade para consolidar relatórios mensais e ausência de histórico de pedidos.
+  * **Expectativas no Sistema (TO-BE):** Relatórios mensais e históricos de pedidos.
+
+  
+  **Persona 3: O Cliente / Solicitante**
+  * **Nome e Perfil:** Adriana Lopes, 28 anos — Cliente da papelaria.
+  * **Papel na Organização:** Responsável por solicitar os pedidos de impressão.
+  * **Dores no Processo Atual (AS-IS):** Deslocamento até o local para fazer o pedido, envio de arquivos por redes sociais carecendo de todos os parâmetros necessários, ambiguidade nas informações passadas por WhatsApp. 
+  * **Expectativas no Sistema (TO-BE):** Realizar pedidos em qualquer lugar e por qualquer dispositivo, impressão de TCCs, documentos, trabalhos acadêmicos, apostilas, encadernação, imagens, fotos, banners, etc.
+  
+
