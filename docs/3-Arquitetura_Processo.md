@@ -56,7 +56,7 @@ Preencham os níveis abaixo com base no tema do grupo (exemplo inspirado em flux
    ![EXEMPLO de Ilustração de Hieraquia dos Processos da Gestão Patromonial](https://via.eng.br/wp-content/uploads/2021/09/etapas-do-processo-de-seguranca-e1632243738770.jpg)
 ---
 
-![alt text](image.png)
+![alt text](images/image.png)
 ---
 
 ## 3.3. Personas de Negócio e do Sistema
