@@ -19,26 +19,26 @@ Apresente a divisão de papéis entre os membros do grupo em cada sprint. Como a
   * **Apoio de Documentação:** Aluna W
 
 * 🔀**Sprint 2 (Foco: Modelagem de Processos - TO-BE)**
-  * **Scrum Master:** Aluna Y
-  * **Modelador(a) BPMN (Seção 4):** Aluno K
-  * **Analista de Processos:** Aluna Z
-  * **Pesquisa de Tecnologias/Telas:** Aluna X e Aluna W
+  * **Scrum Master:** Thiago Henrique Marques Soares
+  * **Modelador(a) BPMN (Seção 4):** Pedro Arthur Silva Senra
+  * **Analista de Processos:** Daniel Mafia Mendes
+  * **Pesquisa de Tecnologias/Telas:** André Henrique Braga Dias e Rubens de Moura Arquina Oliveira
 
 * 🗄️**Sprint 3 (Foco: Projeto da Solução, Requisitos e Banco de Dados)**
-  * **Scrum Master:** Aluno K
-  * **Modelador(a) de Dados (Banco de Dados):** Aluna X
-  * **Analista de Requisitos (RF e RNF):** Aluna W e Aluno Y
-  * **Revisor(a) Técnico(a):** Aluna Z
+  * **Scrum Master:** Thiago Henrique Marques Soares
+  * **Modelador(a) de Dados (Banco de Dados):** Pedro Arthur Silva Senra
+  * **Analista de Requisitos (RF e RNF):** André Henrique Braga Dias e Daniel Mafia Mendes
+  * **Revisor(a) Técnico(a):** Rubens de Moura Arquina Oliveira
 
 * ⚙️**Sprint 4 (Foco: Desenvolvimento Parcial da Aplicação)**
-  * **Scrum Master:** Aluna W
-  * **Desenvolvedores(as) Full-stack (Ponta a Ponta):** Aluna X, Aluno Y, Aluno K
-  * **Analista de Qualidade e Testes (QA):** Aluna Z
+  * **Scrum Master:** Thiago Henrique Marques Soares
+  * **Desenvolvedores(as) Full-stack (Ponta a Ponta):** André Henrique Braga Dias, Daniel Mafia Mendes, Pedro Arthur Silva Senra
+  * **Analista de Qualidade e Testes (QA):** Rubens de Moura Arquina Oliveira
 
 * 🏆**Sprint 5 (Foco: Conclusão da Ferramenta e Apresentação Final)**
-  * **Scrum Master:** Aluna Z
-  * **Desenvolvedores(as) Full-stack (Ajustes Finais):** Aluna X, Aluno Y, Aluno K
-  * **Responsável por Relatório e Apresentação:** Aluna W
+  * **Scrum Master:** Thiago Henrique Marques Soares
+  * **Desenvolvedores(as) Full-stack (Ajustes Finais):** André Henrique Braga Dias, Pedro Arthur Silva Senra, Daniel Mafia Mendes
+  * **Responsável por Relatório e Apresentação:** Rubens de Moura Arquina Oliveira 
 
 ---
 
