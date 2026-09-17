@@ -15,11 +15,11 @@ Os problemas e gargalos do projeto **não podem ser inventados**. Eles precisam 
 
 ---
 
-Método: A coleta de dados foi realizada por meio de entrevista qualitativa combinada com observação da rotina do estabelecimento.  Possui alto fluxo de estudantes universitários atraídos pela proximidade física com o campus acadêmico. 
+**Método:** A coleta de dados foi realizada por meio de entrevista qualitativa combinada com observação da rotina do estabelecimento.  Possui alto fluxo de estudantes universitários atraídos pela proximidade física com o campus acadêmico. 
 
-Quem foi ouvido: Proprietária e gestora geral do estabelecimento. 
+**Quem foi ouvido:** Proprietária e gestora geral do estabelecimento. 
 
-A grande dor descoberta: A operação do estabelecimento carece de automação e integração digital, operando com processos integralmente manuais, físicos e em papel. O único ponto de contato tecnológico com o cliente ocorre pelo aplicativo WhatsApp pessoal da própria gestora, centralizando de forma desorganizada o recebimento manual de arquivos para impressão. Com o volume elevado de alunos em horários de pico entre as aulas, essa sobrecarga no canal pessoal pode gargalos no atendimento presencial, risco de perda de arquivos e lentidão operacional generalizada. 
+**A grande dor descoberta:** A operação do estabelecimento carece de automação e integração digital, operando com processos integralmente manuais, físicos e em papel. O único ponto de contato tecnológico com o cliente ocorre pelo aplicativo WhatsApp pessoal da própria gestora, centralizando de forma desorganizada o recebimento manual de arquivos para impressão. Com o volume elevado de alunos em horários de pico entre as aulas, essa sobrecarga no canal pessoal pode gargalos no atendimento presencial, risco de perda de arquivos e lentidão operacional generalizada. 
 
 ---
 
@@ -34,11 +34,11 @@ Antes de destrinchar a hierarquia, é importante entender os limites do processo
   ![EXEMPLO de Ilustração de Processos da Gestão Patromonial](https://via.eng.br/wp-content/uploads/2021/09/entrada-processo-saida.jpg)
 ---
 
-Entrada: Cliente, arquivos para impressão, solicitação de produtos ou serviços, recursos materiais (papel, impressora etc) 
+**Entrada:** Cliente, arquivos para impressão, solicitação de produtos ou serviços, recursos materiais (papel, impressora etc) 
 
-Processo: atendimento e organizaçao de pedidos 
+**Processo:** atendimento e organizaçao de pedidos 
 
-Saida: Documentos impressos, produto entregue para a papelaria, registro e liberação do produto de estoque.
+**Saida:** Documentos impressos, produto entregue para a papelaria, registro e liberação do produto de estoque.
 
 ---
 
