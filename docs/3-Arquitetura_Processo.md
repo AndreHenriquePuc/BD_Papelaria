@@ -80,19 +80,6 @@ Para conectar o mundo de processos ao desenvolvimento de software, analisamos as
 
 ---
 
-### Exemplo de Preenchimento:
-
-* **Persona 1: O Operacional / Solicitante**
-  * **Nome e Perfil:** Carlos Eduardo, 34 anos — Porteiro / Atendente de Portaria.
-  * **Papel na Organização:** Responsável pelo primeiro contato com visitantes e liberação manual de acessos.
-  * **Dores no Processo Atual (AS-IS):** Perde muito tempo preenchendo fichas de papel, gerando filas na entrada e sofrendo com anotações ilegíveis.
-  * **Expectativas no Sistema (TO-BE):** Uma interface rápida para consultar autorizações prévias e registrar a entrada de visitantes em poucos segundos.
-
-* **Persona 2: A Gestão / Controle**
-  * **Nome e Perfil:** Mariana Souza, 45 anos — Coordenadora de Segurança Patrimonial.
-  * **Papel na Organização:** Responsável por auditar as entradas/saídas e reportar incidentes para a diretoria.
-  * **Dores no Processo Atual (AS-IS):** Dificuldade para consolidar relatórios mensais e ausência de histórico confiável em caso de auditoria.
-  * **Expectativas no Sistema (TO-BE):** Painel gerencial (*dashboard*) com relatórios de fluxo e alertas de permanência em tempo real.
 
 ---
 * **Persona 1: O Operacional**
