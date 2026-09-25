@@ -5,15 +5,7 @@ Nesta etapa do trabalho, o objetivo é entender **o mundo real** antes de pensar
 ---
 
 ## 3.1. Investigação e Fontes Ouvidas
-Os problemas e gargalos do projeto **não podem ser inventados**. Eles precisam vir de conversas reais, observações ou cenários fundamentados.
 
-* **O que preencher aqui:**
-  * **Método:** Como vocês coletaram os dados? (Ex: Entrevista com gestores, observação do fluxo de atendimento, análise de planilhas antigas).
-  * **Quem foi ouvido:** Cargos ou perfis consultados (Ex: *Gerente de Operações, Atendente de Portaria, Cliente final*).
-  * **A grande dor descoberta:** Resuma em 1 ou 2 parágrafos o principal problema atual.
-  * *Exemplo:* "Após conversar com a equipe de portaria, identificamos que o controle de visitantes é feito totalmente em papel. Isso gera filas na entrada, perda de dados de contato e dificulta a auditoria em caso de incidentes."
-
----
 
 * **Método:** A coleta de dados foi realizada por meio de entrevista qualitativa combinada com observação da rotina do estabelecimento.  Possui alto fluxo de estudantes universitários atraídos pela proximidade física com o campus acadêmico. 
 
@@ -24,15 +16,8 @@ Os problemas e gargalos do projeto **não podem ser inventados**. Eles precisam 
 ---
 
 ## 3.2. Visão Geral do Processo (Entrada, Processo e Saída)
-Antes de destrinchar a hierarquia, é importante entender os limites do processo mapeando o que entra (insumos, normas, recursos) e o que ele entrega como resultado (saída).
 
-* **Exemplo prático baseado em processos reais:**
-  * **Entrada:** Visitante, Normas de Segurança, Recursos Humanos e Materiais.
-  * **Processo:** Controle de Acesso.
-  * **Saída:** Visitante liberado, portando crachá de identificação e acompanhado conforme as normas.
-    
-  ![EXEMPLO de Ilustração de Processos da Gestão Patromonial](https://via.eng.br/wp-content/uploads/2021/09/entrada-processo-saida.jpg)
----
+![processo](images/processo.jpeg)
 
 * **Entrada:** Cliente, arquivos para impressão, solicitação de produtos ou serviços, recursos materiais (papel, impressora etc) 
 
