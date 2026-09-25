@@ -28,18 +28,7 @@ Nesta etapa do trabalho, o objetivo é entender **o mundo real** antes de pensar
 ---
 
 ## 3.3. Arquitetura de Processos (Do Macro à Tarefa)
-Para o projeto não ficar perdido, utilizamos a hierarquia de processos. Pensem nisso como um "zoom" que vai do panorama geral até a menor atividade, estruturando a decomposição do negócio:
 
-Preencham os níveis abaixo com base no tema do grupo (exemplo inspirado em fluxos de segurança patrimonial):
-
-1. **Macroprocesso:** O grande segmento da organização. *(Ex: Segurança Patrimonial)*
-2. **Processos:** As divisões funcionais principais. *(Ex: Controle de Acesso / Serviço de Inteligência)*
-3. **Subprocessos:** Os conjuntos de atividades agrupadas. *(Ex: Serviços de Portaria / Central de Monitoramento)*
-4. **Atividades:** A execução específica dentro do subprocesso. *(Ex: Identificação do Visitante)*
-5. **Tarefas:** A ação operacional detalhada que compõe a atividade (que virará a caixinha no BPMN). *(Ex: Recepcionar, identificar, checar autorização, cadastrar e fornecer crachá).*
-
-   ![EXEMPLO de Ilustração de Hieraquia dos Processos da Gestão Patromonial](https://via.eng.br/wp-content/uploads/2021/09/etapas-do-processo-de-seguranca-e1632243738770.jpg)
----
 
 ![alt text](images/image.png)
 ---
