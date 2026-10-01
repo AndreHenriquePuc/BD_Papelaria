@@ -4,12 +4,9 @@ O Gerenciamento de Processos de Negócio (BPM) não se restringe a uma ação po
 ---
 
 ## 4.1. Diagnóstico da Situação Atual (Modelo AS-IS Descritivo)
-*(Conforme alinhado com a disciplina, o modelo AS-IS não precisa ser desenhado em BPMN. Apenas descreva textualmente como o processo funciona hoje).*
-
-
-> ✏️ **[Atenção aluno: Apague este bloco e descreva o processo AS-IS]**
-> 
-> *Explique o passo a passo de como a atividade é realizada atualmente (ex: uso de papel, planilhas isoladas, trocas manuais de e-mails) eponha claramente os gargalos, a lentidão, os erros e os desperdícios que justificam a criação do novo sistema.*
+<p aling="justify">Atualmente, o processo de realização de pedidos de impressão é realizado de forma predominantemente manual ou por meio de comunicação através das redes sociais. No primeiro caso, o cliente precisa se deslocar até o local, fazer o pedido diretamente com um atendente, que por sua vez, registra as anotações pertinentes no papel, calcula o valor total do serviço, recebe o pagamento e repassa as informações para o responsável pela execução da impressão. No segundo caso, o cliente entra em contato direto com o estabelecimento por meio das redes sociais, onde envia as informações necessárias, fazendo com que novamente o funcionário as anote no papel. Após a confirmação do pagamento, o pedido é repassado para o responsável. Em ambas as situações, caso exista algum parâmetro não identificado ou alguma dúvida em relação a impressão, a empresa entra em contato com o cliente para sanar as lacunas e retomar o processo. O processo então é finalizado com o cliente sendo notificado que o pedido ficou pronto, e o mesmo desloca-se até a loja para retirada.
+Esse processo apresenta como principais gargalos o registro manual das informações em papel, a possibilidade de erros ou perda de informações, a necessidade de comunicação adicional com o cliente em caso de dados incompletos e a dependência da atuação manual dos funcionários para o repasse e acompanhamento dos pedidos.
+</p>
 
 ---
 
@@ -41,32 +38,32 @@ Apresente uma breve descrição explicativa sobre o que o processo modelado repr
 
 **Nome da atividade 1**
 
-| **Campo**       | **Tipo**         | **Restrições** | **Valor default** |
-| ---             | ---              | ---            | ---               |
-| [Nome do campo] | [tipo de dados]  |                |                   |
-| ***Exemplo:***  |                  |                |                   |
-| login           | Caixa de Texto   | formato de e-mail |                |
-| senha           | Caixa de Texto   | mínimo de 8 caracteres |           |
+| **Campo**       | **Tipo**        | **Restrições**         | **Valor default** |
+| --------------- | --------------- | ---------------------- | ----------------- |
+| [Nome do campo] | [tipo de dados] |                        |                   |
+| ***Exemplo:***  |                 |                        |                   |
+| login           | Caixa de Texto  | formato de e-mail      |                   |
+| senha           | Caixa de Texto  | mínimo de 8 caracteres |                   |
 
-| **Comandos**         |  **Destino**                   | **Tipo** |
-| ---                  | ---                            | ---               |
-| [Nome do botão/link] | Atividade/processo de destino  | (default/cancel/  ) |
-| ***Exemplo:***       |                                |                   |
-| entrar               | Fim do Processo 1              | default           |
-| cadastrar            | Início do proceso de cadastro  |                   |
+| **Comandos**         | **Destino**                   | **Tipo**            |
+| -------------------- | ----------------------------- | ------------------- |
+| [Nome do botão/link] | Atividade/processo de destino | (default/cancel/  ) |
+| ***Exemplo:***       |                               |                     |
+| entrar               | Fim do Processo 1             | default             |
+| cadastrar            | Início do proceso de cadastro |                     |
 
 
 **Nome da atividade 2**
 
-| **Campo**       | **Tipo**         | **Restrições** | **Valor default** |
-| ---             | ---              | ---            | ---               |
-| [Nome do campo] | [tipo de dados]  |                |                   |
-|                 |                  |                |                   |
+| **Campo**       | **Tipo**        | **Restrições** | **Valor default** |
+| --------------- | --------------- | -------------- | ----------------- |
+| [Nome do campo] | [tipo de dados] |                |                   |
+|                 |                 |                |                   |
 
-| **Comandos**         |  **Destino**                   | **Tipo**          |
-| ---                  | ---                            | ---               |
-| [Nome do botão/link] | Atividade/processo de destino  | (default/cancel/  ) |
-|                      |                                |                   |
+| **Comandos**         | **Destino**                   | **Tipo**            |
+| -------------------- | ----------------------------- | ------------------- |
+| [Nome do botão/link] | Atividade/processo de destino | (default/cancel/  ) |
+|                      |                               |                     |
 ---
 
 ### Processo 2 — [Nome do Segundo Processo, se houver]
@@ -84,32 +81,32 @@ _Apresente aqui uma descrição da sua proposta abordando seus limites e suas li
 
 **Nome da atividade 1**
 
-| **Campo**       | **Tipo**         | **Restrições** | **Valor default** |
-| ---             | ---              | ---            | ---               |
-| [Nome do campo] | [tipo de dados]  |                |                   |
-| ***Exemplo:***  |                  |                |                   |
-| login           | Caixa de Texto   | formato de e-mail |                |
-| senha           | Caixa de Texto   | mínimo de 8 caracteres |           |
+| **Campo**       | **Tipo**        | **Restrições**         | **Valor default** |
+| --------------- | --------------- | ---------------------- | ----------------- |
+| [Nome do campo] | [tipo de dados] |                        |                   |
+| ***Exemplo:***  |                 |                        |                   |
+| login           | Caixa de Texto  | formato de e-mail      |                   |
+| senha           | Caixa de Texto  | mínimo de 8 caracteres |                   |
 
-| **Comandos**         |  **Destino**                   | **Tipo** |
-| ---                  | ---                            | ---               |
-| [Nome do botão/link] | Atividade/processo de destino  | (default/cancel/  ) |
-| ***Exemplo:***       |                                |                   |
-| entrar               | Fim do Processo 1              | default           |
-| cadastrar            | Início do proceso de cadastro  |                   |
+| **Comandos**         | **Destino**                   | **Tipo**            |
+| -------------------- | ----------------------------- | ------------------- |
+| [Nome do botão/link] | Atividade/processo de destino | (default/cancel/  ) |
+| ***Exemplo:***       |                               |                     |
+| entrar               | Fim do Processo 1             | default             |
+| cadastrar            | Início do proceso de cadastro |                     |
 
 
 **Nome da atividade 2**
 
-| **Campo**       | **Tipo**         | **Restrições** | **Valor default** |
-| ---             | ---              | ---            | ---               |
-| [Nome do campo] | [tipo de dados]  |                |                   |
-|                 |                  |                |                   |
+| **Campo**       | **Tipo**        | **Restrições** | **Valor default** |
+| --------------- | --------------- | -------------- | ----------------- |
+| [Nome do campo] | [tipo de dados] |                |                   |
+|                 |                 |                |                   |
 
-| **Comandos**         |  **Destino**                   | **Tipo**          |
-| ---                  | ---                            | ---               |
-| [Nome do botão/link] | Atividade/processo de destino  | (default/cancel/  ) |
-|                      |                                |                   |
+| **Comandos**         | **Destino**                   | **Tipo**            |
+| -------------------- | ----------------------------- | ------------------- |
+| [Nome do botão/link] | Atividade/processo de destino | (default/cancel/  ) |
+|                      |                               |                     |
 
 
 
