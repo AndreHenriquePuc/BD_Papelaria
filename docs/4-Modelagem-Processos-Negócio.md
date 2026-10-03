@@ -42,35 +42,92 @@ Apresente uma breve descrição explicativa sobre o que o processo modelado repr
 
 Processo utilizado para gerenciar solicitações de impressão e pedidos de uma papelaria, no qual os usuários podem enviar arquivos e preencher os parâmetros de impressão diretamente pelo sistema, sem precisar se deslocar ao local ou gerar dúvidas durante o procedimento. Dessa forma, a papelaria pode preparar pedidos já padronizados, imprimir documentos, atualizar o status dos pedidos e receber notificações, utilizando um sistema integrado com banco de dados para armazenar e consultar as informações, reduzindo o tempo gasto na realização dessas tarefas e facilitando o acompanhamento dos pedidos.
 
+**Enviar arquivo**
 
-**Nome da atividade 1**
+| **Campo**       | **Tipo**                    | **Restrições**                                                        | **Valor default** |
+| --------------- | --------------------------- | --------------------------------------------------------------------- | ----------------- |
+| arquivo         | Seletor de arquivo (upload) | formatos PDF, DOC, DOCX, JPG ou PNG; tamanho máximo de 20 MB; obrigatório |                   |
+| nome do cliente | Caixa de Texto              | obrigatório                                                           |                   |
+| telefone        | Caixa de Texto              | formato (00) 00000-0000; obrigatório                                  |                   |
 
-| **Campo**       | **Tipo**        | **Restrições**         | **Valor default** |
-| --------------- | --------------- | ---------------------- | ----------------- |
-| [Nome do campo] | [tipo de dados] |                        |                   |
-| ***Exemplo:***  |                 |                        |                   |
-| login           | Caixa de Texto  | formato de e-mail      |                   |
-| senha           | Caixa de Texto  | mínimo de 8 caracteres |                   |
+| **Comandos** | **Destino**          | **Tipo** |
+| ------------ | -------------------- | -------- |
+| enviar       | Configurar impressão | default  |
+| cancelar     | Fim do Processo 1    | cancel   |
 
-| **Comandos**         | **Destino**                   | **Tipo**            |
-| -------------------- | ----------------------------- | ------------------- |
-| [Nome do botão/link] | Atividade/processo de destino | (default/cancel/  ) |
-| ***Exemplo:***       |                               |                     |
-| entrar               | Fim do Processo 1             | default             |
-| cadastrar            | Início do proceso de cadastro |                     |
+**Configurar impressão**
 
+| **Campo**            | **Tipo**                | **Restrições**                                  | **Valor default** |
+| -------------------- | ----------------------- | ----------------------------------------------- | ----------------- |
+| tipo de impressão    | Seleção única (rádio)   | preto e branco ou colorida; obrigatório         | Preto e branco    |
+| tamanho do papel     | Caixa de Seleção        | A4, A3 ou Ofício; obrigatório                   | A4                |
+| tipo de papel        | Caixa de Seleção        | sulfite, fotográfico ou couchê                  | Sulfite           |
+| quantidade de cópias | Caixa de Texto numérica | número inteiro maior que 0; obrigatório         | 1                 |
+| frente e verso       | Caixa de marcação       |                                                 | Desmarcado        |
+| intervalo de páginas | Caixa de Texto          | formato "1-5" ou "todas"                        | Todas             |
+| observações          | Área de Texto           | máximo de 300 caracteres                        |                   |
 
-**Nome da atividade 2**
+| **Comandos** | **Destino**       | **Tipo** |
+| ------------ | ----------------- | -------- |
+| continuar    | Confirmar pedido  | default  |
+| voltar       | Enviar arquivo    |          |
+| cancelar     | Fim do Processo 1 | cancel   |
 
-| **Campo**       | **Tipo**        | **Restrições** | **Valor default** |
-| --------------- | --------------- | -------------- | ----------------- |
-| [Nome do campo] | [tipo de dados] |                |                   |
-|                 |                 |                |                   |
+**Confirmar pedido**
 
-| **Comandos**         | **Destino**                   | **Tipo**            |
-| -------------------- | ----------------------------- | ------------------- |
-| [Nome do botão/link] | Atividade/processo de destino | (default/cancel/  ) |
-|                      |                               |                     |
+| **Campo**                | **Tipo**                    | **Restrições**                                          | **Valor default** |
+| ------------------------ | --------------------------- | ------------------------------------------------------- | ----------------- |
+| resumo do pedido         | Texto somente leitura       | exibe arquivo, parâmetros de impressão e valor total    |                   |
+| valor total              | Texto somente leitura       | calculado automaticamente pelo sistema                  |                   |
+| forma de pagamento       | Seleção única (rádio)       | Pix, cartão ou dinheiro na retirada; obrigatório        | Pix               |
+| comprovante de pagamento | Seletor de arquivo (upload) | obrigatório se a forma for Pix; PDF, JPG ou PNG         |                   |
+
+| **Comandos**         | **Destino**            | **Tipo** |
+| -------------------- | ---------------------- | -------- |
+| confirmar pedido     | Verificar pedido       | default  |
+| editar configurações | Configurar impressão   |          |
+| cancelar             | Fim do Processo 1      | cancel   |
+
+**Verificar pedido** *(Funcionário)*
+
+| **Campo**                   | **Tipo**              | **Restrições**                                                | **Valor default** |
+| --------------------------- | --------------------- | ------------------------------------------------------------- | ----------------- |
+| dados do pedido             | Texto somente leitura | exibe arquivo e parâmetros informados                         |                   |
+| pagamento confirmado        | Caixa de marcação     | obrigatório marcar para aprovar                               | Desmarcado        |
+| dados completos e corretos? | Seleção única (rádio) | Sim ou Não                                                    |                   |
+| motivo da pendência         | Área de Texto         | obrigatório se a resposta for "Não"; máximo de 300 caracteres |                   |
+
+| **Comandos**       | **Destino**                                 | **Tipo** |
+| ------------------ | ------------------------------------------- | -------- |
+| aprovar            | Realizar impressão                          | default  |
+| solicitar correção | Configurar impressão (cliente é notificado) |          |
+| recusar pedido     | Fim do Processo 1                           | cancel   |
+
+**Realizar impressão** *(Funcionário)*
+
+| **Campo**                | **Tipo**              | **Restrições**                              | **Valor default** |
+| ------------------------ | --------------------- | ------------------------------------------- | ----------------- |
+| número do pedido         | Texto somente leitura | gerado pelo sistema                         |                   |
+| status da impressão      | Caixa de Seleção      | Em andamento, Concluída ou Com problema     | Em andamento      |
+| observações da impressão | Área de Texto         | máximo de 300 caracteres                    |                   |
+
+| **Comandos**       | **Destino**       | **Tipo** |
+| ------------------ | ----------------- | -------- |
+| concluir impressão | Atualizar status  | default  |
+| relatar problema   | Verificar pedido  |          |
+
+**Atualizar status**
+
+| **Campo**        | **Tipo**          | **Restrições**                                                              | **Valor default**    |
+| ---------------- | ----------------- | --------------------------------------------------------------------------- | -------------------- |
+| status do pedido | Caixa de Seleção  | Recebido, Em produção, Pronto para retirada ou Retirado; obrigatório        | Pronto para retirada |
+| notificar cliente | Caixa de marcação |                                                                             | Marcado              |
+
+| **Comandos** | **Destino**                                                        | **Tipo** |
+| ------------ | ------------------------------------------------------------------ | -------- |
+| salvar       | Fim do Processo 1 (cliente recebe a notificação de pedido pronto)  | default  |
+| cancelar     | Realizar impressão                                                 | cancel   |
+
 ---
 
 ### Processo 2 — [Gestão Interna]
@@ -79,35 +136,48 @@ Processo utilizado para gerenciar solicitações de impressão e pedidos de uma 
 
 Processo utilizado para auxiliar na gestão da papelaria de forma automatizada, no qual a proprietária pode acessar o sistema, consultar o banco de dados e verificar o histórico de pedidos ou relatório de vendas. Reduzindo o tempo gasto em verificações manuais e eliminando a necessidade de lidar com papéis para manter as informações.
 
-**Nome da atividade 1**
+**Acessar o sistema**
 
-| **Campo**       | **Tipo**        | **Restrições**         | **Valor default** |
-| --------------- | --------------- | ---------------------- | ----------------- |
-| [Nome do campo] | [tipo de dados] |                        |                   |
-| ***Exemplo:***  |                 |                        |                   |
-| login           | Caixa de Texto  | formato de e-mail      |                   |
-| senha           | Caixa de Texto  | mínimo de 8 caracteres |                   |
+| **Campo** | **Tipo**                   | **Restrições**                        | **Valor default** |
+| --------- | -------------------------- | ------------------------------------- | ----------------- |
+| login     | Caixa de Texto             | formato de e-mail; obrigatório        |                   |
+| senha     | Caixa de Texto (mascarada) | mínimo de 8 caracteres; obrigatório   |                   |
 
-| **Comandos**         | **Destino**                   | **Tipo**            |
-| -------------------- | ----------------------------- | ------------------- |
-| [Nome do botão/link] | Atividade/processo de destino | (default/cancel/  ) |
-| ***Exemplo:***       |                               |                     |
-| entrar               | Fim do Processo 1             | default             |
-| cadastrar            | Início do proceso de cadastro |                     |
+| **Comandos**    | **Destino**                                | **Tipo** |
+| --------------- | ------------------------------------------ | -------- |
+| entrar          | Consultar histórico de pedidos             | default  |
+| esqueci a senha | Início do processo de recuperação de senha |          |
 
+**Consultar histórico de pedidos**
 
-**Nome da atividade 2**
+| **Campo**                      | **Tipo**               | **Restrições**                                      | **Valor default** |
+| ------------------------------ | ---------------------- | --------------------------------------------------- | ----------------- |
+| período (data inicial e final) | Seletor de data        | data inicial não pode ser maior que a final         | Últimos 30 dias   |
+| status do pedido               | Caixa de Seleção       | Todos, Recebido, Em produção, Pronto ou Retirado    | Todos             |
+| cliente                        | Caixa de Texto         | busca por nome ou telefone                          |                   |
+| lista de pedidos               | Tabela somente leitura | exibe número, cliente, data, valor e status         |                   |
 
-| **Campo**       | **Tipo**        | **Restrições** | **Valor default** |
-| --------------- | --------------- | -------------- | ----------------- |
-| [Nome do campo] | [tipo de dados] |                |                   |
-|                 |                 |                |                   |
+| **Comandos**              | **Destino**                                       | **Tipo** |
+| ------------------------- | ------------------------------------------------- | -------- |
+| filtrar                   | Consultar histórico de pedidos (atualiza a lista) | default  |
+| ver detalhes              | Detalhes do pedido selecionado                    |          |
+| gerar relatório de vendas | Gerar relatório de vendas                         |          |
+| sair                      | Fim do Processo 2                                 | cancel   |
 
-| **Comandos**         | **Destino**                   | **Tipo**            |
-| -------------------- | ----------------------------- | ------------------- |
-| [Nome do botão/link] | Atividade/processo de destino | (default/cancel/  ) |
-|                      |                               |                     |
+**Gerar relatório de vendas**
 
+| **Campo**                      | **Tipo**              | **Restrições**                                            | **Valor default** |
+| ------------------------------ | --------------------- | --------------------------------------------------------- | ----------------- |
+| período (data inicial e final) | Seletor de data       | obrigatório; data inicial não pode ser maior que a final  | Mês atual         |
+| tipo de relatório              | Caixa de Seleção      | Diário, Semanal ou Mensal                                 | Mensal            |
+| formato de exportação          | Seleção única (rádio) | Tela, PDF ou Excel                                        | Tela              |
+| total de pedidos / faturamento | Texto somente leitura | calculado automaticamente a partir do banco de dados      |                   |
+
+| **Comandos** | **Destino**                    | **Tipo** |
+| ------------ | ------------------------------ | -------- |
+| gerar        | Exibir/exportar relatório      | default  |
+| voltar       | Consultar histórico de pedidos |          |
+| sair         | Fim do Processo 2              | cancel   |
 
 
 ### Exemplos anteriores
