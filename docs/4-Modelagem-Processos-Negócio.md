@@ -13,11 +13,15 @@ Esse processo apresenta como principais gargalos o registro manual das informaç
 ---
 
 ## 4.2. A Solução Proposta e Elementos da Notação BPMN (Modelo TO-BE)
-O modelo **TO-BE** representa o processo redesenhado, otimizado e focado na eficiência tecnológica. Para representá-lo graficamente, utilizamos a notação BPMN aplicando os seguintes elementos:
-* **Raias (Pools e Swimlanes):** Delimitam claramente os papéis e responsabilidades de cada ator (ex: Atendente vs. Sistema vs. Gestor).
-* **Tarefas (Activities):** As ações executadas no fluxo (destacando aquelas que serão automatizadas pela aplicação).
-* **Portas Lógicas (Gateways):** Representam as tomadas de decisão e os desvios condicionais do processo (ex: "Se o cadastro for aprovado, segue para a etapa X; caso contrário, retorna").
-* **Objetos de Dados (Data Objects):** Indicam os documentos, formulários ou informações que entram e saem durante a execução das tarefas.
+O modelo TO-BE representa a melhoria do processo de pedidos de impressão e xerox, buscando reduzir a necessidade de atendimento manual e facilitar a comunicação entre o cliente e a papelaria. A solução proposta consiste em um sistema onde o cliente poderá enviar seu arquivo, informar as características da impressão e acompanhar o andamento do pedido.
+
+Para representar o processo, serão utilizados os seguintes elementos da notação BPMN:
+
+Raias (Pools e Swimlanes): separam as responsabilidades do Cliente, Sistema e Funcionário da Papelaria.
+Tarefas (Activities): representam ações como enviar arquivo, configurar impressão, confirmar pedido, verificar pedido, realizar impressão e atualizar status.
+Portas Lógicas (Gateways): representam decisões, como verificar se os dados do pedido estão completos e corretos antes de iniciar a impressão.
+Objetos de Dados (Data Objects): representam informações utilizadas no processo, como arquivo enviado, dados do pedido e informações de pagamento.
+Eventos: representam o início e o fim do processo, além de situações como o recebimento do pedido e a notificação de que a impressão está pronta.
 
 ---
 
