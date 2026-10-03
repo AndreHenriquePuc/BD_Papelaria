@@ -18,9 +18,13 @@ O modelo TO-BE representa a melhoria do processo de pedidos de impressão e xero
 Para representar o processo, serão utilizados os seguintes elementos da notação BPMN:
 
 Raias (Pools e Swimlanes): separam as responsabilidades do Cliente, Sistema e Funcionário da Papelaria.
+
 Tarefas (Activities): representam ações como enviar arquivo, configurar impressão, confirmar pedido, verificar pedido, realizar impressão e atualizar status.
+
 Portas Lógicas (Gateways): representam decisões, como verificar se os dados do pedido estão completos e corretos antes de iniciar a impressão.
+
 Objetos de Dados (Data Objects): representam informações utilizadas no processo, como arquivo enviado, dados do pedido e informações de pagamento.
+
 Eventos: representam o início e o fim do processo, além de situações como o recebimento do pedido e a notificação de que a impressão está pronta.
 
 ---
