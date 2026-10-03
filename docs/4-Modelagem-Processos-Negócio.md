@@ -17,15 +17,15 @@ O modelo TO-BE representa a melhoria do processo de pedidos de impressão e xero
 
 Para representar o processo, serão utilizados os seguintes elementos da notação BPMN:
 
-Raias (Pools e Swimlanes): separam as responsabilidades do Cliente, Sistema e Funcionário da Papelaria.
+**Raias (Pools e Swimlanes):** separam as responsabilidades do Cliente, Sistema e Funcionário da Papelaria.
 
-Tarefas (Activities): representam ações como enviar arquivo, configurar impressão, confirmar pedido, verificar pedido, realizar impressão e atualizar status.
+**Tarefas (Activities):** representam ações como enviar arquivo, configurar impressão, confirmar pedido, verificar pedido, realizar impressão e atualizar status.
 
-Portas Lógicas (Gateways): representam decisões, como verificar se os dados do pedido estão completos e corretos antes de iniciar a impressão.
+**Portas Lógicas (Gateways):** representam decisões, como verificar se os dados do pedido estão completos e corretos antes de iniciar a impressão.
 
-Objetos de Dados (Data Objects): representam informações utilizadas no processo, como arquivo enviado, dados do pedido e informações de pagamento.
+**Objetos de Dados (Data Objects):** representam informações utilizadas no processo, como arquivo enviado, dados do pedido e informações de pagamento.
 
-Eventos: representam o início e o fim do processo, além de situações como o recebimento do pedido e a notificação de que a impressão está pronta.
+**Eventos:** representam o início e o fim do processo, além de situações como o recebimento do pedido e a notificação de que a impressão está pronta.
 
 ---
 
@@ -34,16 +34,13 @@ Nesta seção, vocês deverão elaborar o fluxograma TO-BE na ferramenta BPMN �
 Apresente uma breve descrição explicativa sobre o que o processo modelado representa. Dica: Os quadros e o detalhamento das atividades representados nestes fluxos serão extremamente úteis para a estruturação das tabelas de banco de dados e dos requisitos nas próximas etapas do Projeto da Solução.
 
 
-### Processo 1 — [Nome do Processo, ex: Gerenciar Veículos / Solicitar Atendimento]
+### Processo 1 — [Pedido de Impressão]
 
-> ✏️ **[Atenção aluno: Insira a imagem do fluxograma BPMN TO-BE deste processo específico abaixo]**
-> 
-> `![Diagrama TO-BE do Processo 1](../images/processo-1-to-be.png)`
+![processo1](images/processo1.png)
 
 **Descrição e Oportunidades de Melhoria:**
-> ✏️ **[Atenção aluno: Apague este bloco e redija o texto explicativo do processo, seguindo o modelo abaixo]**
-> 
-> *Exemplo:* "Processo utilizado para **[descrever a finalidade do processo]** de forma automatizada, no qual os atores podem **[citar ações como consultar dados, alterar status e inserir registros]** em um sistema integrado, reduzindo o tempo gasto para a realização dessas tarefas e eliminando a necessidade de lidar com papéis e planilhas desconectadas para manter essas informações."
+
+Processo utilizado para gerenciar solicitações de impressão e pedidos de uma papelaria, no qual os usuários podem enviar arquivos e preencher os parâmetros de impressão diretamente pelo sistema, sem precisar se deslocar ao local ou gerar dúvidas durante o procedimento. Dessa forma, a papelaria pode preparar pedidos já padronizados, imprimir documentos, atualizar o status dos pedidos e receber notificações, utilizando um sistema integrado com banco de dados para armazenar e consultar as informações, reduzindo o tempo gasto na realização dessas tarefas e facilitando o acompanhamento dos pedidos.
 
 
 **Nome da atividade 1**
@@ -76,18 +73,11 @@ Apresente uma breve descrição explicativa sobre o que o processo modelado repr
 |                      |                               |                     |
 ---
 
-### Processo 2 — [Nome do Segundo Processo, se houver]
+### Processo 2 — [Gestão Interna]
 
-> ✏️ **[Atenção aluno: Insira a imagem do fluxograma BPMN TO-BE deste segundo processo abaixo]**
-> 
-> `![Diagrama TO-BE do Processo 2](../images/processo-2-to-be.png)`
+![processo2](images/processo2.png)
 
-**Descrição e Oportunidades de Melhoria:**
-> ✏️ **[Atenção aluno: Apague este bloco e redija o texto explicativo do segundo processo]**
-> 
-> *Descreva aqui como este segundo fluxo opera de forma otimizada com o uso do sistema.*
-
-_Apresente aqui uma descrição da sua proposta abordando seus limites e suas ligações com as estratégias e objetivos do negócio. Apresente aqui as oportunidades de melhorias._
+Processo utilizado para auxiliar na gestão da papelaria de forma automatizada, no qual a proprietária pode acessar o sistema, consultar o banco de dados e verificar o histórico de pedidos ou relatório de vendas. Reduzindo o tempo gasto em verificações manuais e eliminando a necessidade de lidar com papéis para manter as informações.
 
 **Nome da atividade 1**
 
