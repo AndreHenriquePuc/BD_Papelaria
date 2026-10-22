@@ -36,6 +36,23 @@ A arquitetura da solução descreve a organização estrutural do sistema, detal
 
 ---
 
+## 5.2.1 Requisitos do Software
+
+**Tabela 1 – Requisitos funcionais do sistema**
+
+| ID   | Descrição do requisito                                                        | Prioridade |
+|------|-------------------------------------------------------------------------------|------------|
+| RF01 | O sistema deve permitir que o usuário faça múltiplos pedidos de impressão.   | Alta       |
+| RF02 | O sistema deve permitir que o proprietário acesse o histórico de pedidos.    | Média      |
+| RF03 | O sistema deve enviar um e-mail de confirmação de pedido para o usuário.     | Alta       |
+| RF04 | O sistema deve enviar um e-mail com o pedido feito para o proprietário.      | Alta       |
+| RF05 | O sistema deve gerar um QR Code para o usuário realizar o pagamento.         | Alta       |
+| RF06 | O sistema deve permitir a pré-visualização da impressão.                     | Alta       |
+| RF07 | O sistema deve permitir que o usuário avalie o pedido.                       | Baixa      |
+
+
+
+
 ## 5.3. Wireframes (Esquemáticas de Tela)
 Os wireframes estruturam o layout, a disposição dos elementos e a experiência de uso (*User Experience*), definindo de forma esquemática a interface visual antes de iniciar a codificação. Eles devem refletir as interações necessárias para atender às Histórias de Usuário e aos Requisitos Funcionais, materializando graficamente o fluxo que a persona executará no sistema.
 
