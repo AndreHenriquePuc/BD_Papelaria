@@ -38,7 +38,7 @@ A arquitetura da solução descreve a organização estrutural do sistema, detal
 
 ## 5.2.1 Requisitos do Software
 
-**Tabela 1 – Requisitos funcionais do sistema**
+**Tabela 1 – Requisitos Funcionais do Sistema**
 
 | ID   | Descrição do requisito                                                        | Prioridade |
 |------|-------------------------------------------------------------------------------|------------|
@@ -50,6 +50,18 @@ A arquitetura da solução descreve a organização estrutural do sistema, detal
 | RF06 | O sistema deve permitir a pré-visualização da impressão.                     | Alta       |
 | RF07 | O sistema deve permitir que o usuário avalie o pedido.                       | Baixa      |
 
+
+**Tabela 2 – Requisitos Não Funcionais do Sistema**
+
+| ID    | Descrição do requisito                                                                                     | Prioridade |
+|-------|------------------------------------------------------------------------------------------------------------|------------|
+| RNF01 | O sistema deve oferecer suporte a diferentes dispositivos.                                                  | Alta       |
+| RNF02 | O sistema deve garantir a segurança dos dados dos usuários.                                                 | Alta       |
+| RNF03 | O sistema deve registrar as compras dos usuários.                                                           | Média      |
+| RNF04 | O sistema deve ser compatível com os principais navegadores web.                                           | Alta       |
+| RNF05 | O sistema deve validar os arquivos enviados para impressão, verificando os formatos permitidos.             | Alta       |
+| RNF06 | O sistema deve apresentar mensagens de erro claras e compreensíveis.                                        | Alta       |
+| RNF07 | O sistema deve limitar o tamanho dos arquivos enviados para impressão conforme o limite definido pela aplicação. | Baixa  |
 
 
 
