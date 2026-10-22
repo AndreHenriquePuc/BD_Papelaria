@@ -89,7 +89,7 @@ O Modelo ER representa graficamente como as entidades (objetos de negócio) se r
 
 
 ### 5.4.2. Esquema Relacional
-O Es5quema Relacional corresponde à representação estruturada dos dados em tabelas, especificando chaves primárias e estrangeiras.
+O Esquema Relacional corresponde à representação estruturada dos dados em tabelas, especificando chaves primárias e estrangeiras.
 
 ![modeloRelacional](images/logico.png)
 
