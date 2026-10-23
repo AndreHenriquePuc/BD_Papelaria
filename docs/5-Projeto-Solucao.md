@@ -24,14 +24,13 @@ Descreva o ecossistema tecnológico adotado pela equipe para implementar a solu�
 ## 5.2. Arquitetura da Solução
 A arquitetura da solução descreve a organização estrutural do sistema, detalhando os módulos, componentes e a forma como eles se comunicam com base nas tecnologias escolhidas.
 
-![Exemplo de um modelo de arquitetura do Site](https://miro.medium.com/v2/resize:fit:1400/1*WjQdDCRWq609T-krfFL6gA.png)
+![arquitetura](images/Arquitetura.png)
 
-> 💡 **Inspiração e Alinhamento Esperado:** 
-> O diagrama de arquitetura apresentado abaixo serve como principal referência e modelo inspirador para o desenvolvimento do projeto de vocês. **O motivo é estratégico:** este modelo está estruturalmente muito próximo do que a docência da disciplina espera e avalia. Ele contempla de forma clara a integração entre as camadas, a descrição do banco de dados utilizado, as ferramentas de suporte, as linguagens de programação e a infraestrutura envolvida. 
+A arquitetura da aplicação será dividida em duas camadas principais: **Front-End e Back-End**.
 
+O **Front-End** será acessível por meio de computadores (desktop) e dispositivos móveis, oferecendo uma interface responsiva para os usuários. Para o seu desenvolvimento, serão utilizadas as tecnologias HTML, CSS e JavaScript.
 
-> ✏️ **[Atenção aluno: Utilize a estrutura da figura abaixo como inspiração para desenhar a arquitetura da sua equipe, apague a imagem de exemplo para manter a documentação limpa e discorra textualmente sobre ela]**
-> 
+O **Back-End** será responsável pelo processamento das informações e pela comunicação com o banco de dados, que armazenará os dados necessários para o funcionamento da aplicação. Além disso, será integrada uma solução de pagamento via Pix, permitindo que os usuários realizem pagamentos por meio de um QR Code disponibilizado pela plataforma.
 
 
 ---
@@ -68,18 +67,29 @@ A arquitetura da solução descreve a organização estrutural do sistema, detal
 ## 5.3. Wireframes (Esquemáticas de Tela)
 Os wireframes estruturam o layout, a disposição dos elementos e a experiência de uso (*User Experience*), definindo de forma esquemática a interface visual antes de iniciar a codificação. Eles devem refletir as interações necessárias para atender às Histórias de Usuário e aos Requisitos Funcionais, materializando graficamente o fluxo que a persona executará no sistema.
 
+**RF06:**
+
 <img width="1074" height="817" alt="image" src="https://github.com/user-attachments/assets/fa32f3c1-f66b-42c2-8ea5-39b4f0944fe2" />
+
+**RF03 e RF04:**
+
 <img width="1071" height="818" alt="image" src="https://github.com/user-attachments/assets/90a444d4-2200-471a-a81b-d959b9a57d60" />
+
+**RF01**
+
 <img width="918" height="879" alt="image" src="https://github.com/user-attachments/assets/787d2769-331a-42e9-97b8-5624bdc3cff6" />
+
+**RF08**
+
 <img width="1187" height="829" alt="image" src="https://github.com/user-attachments/assets/d759bbce-97ca-4f7a-9e4b-50a7bce7c290" />
+
+**RF02**
+
 <img width="1069" height="864" alt="image" src="https://github.com/user-attachments/assets/b6262c0d-c51b-4f1e-a814-db3c8a532442" />
 
 Link do FIGMA: https://www.figma.com/design/gakE93TTrJ2GdldCxDVK98/Projeto-Papelada?node-id=0-1&t=P6pFCou7Rizte5tP-1
 
-> ✏️ **[Atenção aluno: Insira os protótipos/wireframes das principais telas da aplicação abaixo. Aluno você deve apagar a Figura de Exemplo para evitar poluição visual da documentação.]**
-> 
-> *Lembre-se de informar qual Requisito Funcional corresponde a tela (wiereframe apresentada na documentação).*
-> 
+
 
 
 ---
