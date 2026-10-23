@@ -68,7 +68,13 @@ A arquitetura da solução descreve a organização estrutural do sistema, detal
 ## 5.3. Wireframes (Esquemáticas de Tela)
 Os wireframes estruturam o layout, a disposição dos elementos e a experiência de uso (*User Experience*), definindo de forma esquemática a interface visual antes de iniciar a codificação. Eles devem refletir as interações necessárias para atender às Histórias de Usuário e aos Requisitos Funcionais, materializando graficamente o fluxo que a persona executará no sistema.
 
-![Exemplo de Wireframe tela de Login referente ao RF 01](https://fga-eps-mds.github.io/2020.1-eSaudeUnB-Wiki/img/TelaLogin.png)
+<img width="1074" height="817" alt="image" src="https://github.com/user-attachments/assets/fa32f3c1-f66b-42c2-8ea5-39b4f0944fe2" />
+<img width="1071" height="818" alt="image" src="https://github.com/user-attachments/assets/90a444d4-2200-471a-a81b-d959b9a57d60" />
+<img width="918" height="879" alt="image" src="https://github.com/user-attachments/assets/787d2769-331a-42e9-97b8-5624bdc3cff6" />
+<img width="1187" height="829" alt="image" src="https://github.com/user-attachments/assets/d759bbce-97ca-4f7a-9e4b-50a7bce7c290" />
+<img width="1069" height="864" alt="image" src="https://github.com/user-attachments/assets/b6262c0d-c51b-4f1e-a814-db3c8a532442" />
+
+Link do FIGMA: https://www.figma.com/design/gakE93TTrJ2GdldCxDVK98/Projeto-Papelada?node-id=0-1&t=P6pFCou7Rizte5tP-1
 
 > ✏️ **[Atenção aluno: Insira os protótipos/wireframes das principais telas da aplicação abaixo. Aluno você deve apagar a Figura de Exemplo para evitar poluição visual da documentação.]**
 > 
