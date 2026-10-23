@@ -13,9 +13,9 @@ Descreva o ecossistema tecnológico adotado pela equipe para implementar a solu�
 
 | Dimensão | Tecnologia / Ferramenta |
 | :--- | :--- |
-| **SGBD** | MySQL / PostgreSQL |
-| **Front-end** | HTML, CSS, JavaScript (ou Framework escolhido) |
-| **Back-end** | Java Spring Boot / Node.js / Python |
+| **SGBD** | MySQL |
+| **Front-end** | HTML, CSS, JavaScript  |
+| **Back-end** | Node.js |
 | **Deploy / Hospedagem** | GitHub Pages / Render / Vercel |
 | **Gerenciamento de Projeto** | GitHub Projects (Sprints) |
 
