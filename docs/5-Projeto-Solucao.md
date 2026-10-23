@@ -39,15 +39,16 @@ O **Back-End** será responsável pelo processamento das informações e pela co
 
 **Tabela 1 – Requisitos Funcionais do Sistema**
 
-| ID   | Descrição do requisito                                                        | Prioridade |
-|------|-------------------------------------------------------------------------------|------------|
-| RF01 | O sistema deve permitir que o usuário faça múltiplos pedidos de impressão.   | Alta       |
-| RF02 | O sistema deve permitir que o proprietário acesse o histórico de pedidos.    | Média      |
-| RF03 | O sistema deve enviar um e-mail de confirmação de pedido para o usuário.     | Alta       |
-| RF04 | O sistema deve enviar um e-mail com o pedido feito para o proprietário.      | Alta       |
-| RF05 | O sistema deve gerar um QR Code para o usuário realizar o pagamento.         | Alta       |
-| RF06 | O sistema deve permitir a pré-visualização da impressão.                     | Alta       |
-| RF07 | O sistema deve permitir que o usuário avalie o pedido.                       | Baixa      |
+| ID | Descrição do requisito | Prioridade |
+|---|---|---|
+| RF01 | O sistema deve permitir que o usuário faça múltiplos pedidos de impressão. | Alta |
+| RF02 | O sistema deve permitir que o proprietário acesse o histórico de pedidos. | Média |
+| RF03 | O sistema deve enviar um e-mail de confirmação de pedido para o usuário. | Alta |
+| RF04 | O sistema deve enviar um e-mail com o pedido feito para o proprietário. | Alta |
+| RF05 | O sistema deve gerar um QR Code para o usuário realizar o pagamento. | Alta |
+| RF06 | O sistema deve permitir a pré-visualização da impressão. | Alta |
+| RF07 | O sistema deve permitir que o usuário avalie o pedido. | Baixa |
+| RF08 | O sistema deve permitir que o proprietário acesse a área administrativa. | Baixa |
 
 
 **Tabela 2 – Requisitos Não Funcionais do Sistema**
@@ -75,15 +76,15 @@ Os wireframes estruturam o layout, a disposição dos elementos e a experiência
 
 <img width="1071" height="818" alt="image" src="https://github.com/user-attachments/assets/90a444d4-2200-471a-a81b-d959b9a57d60" />
 
-**RF01**
+**RF01:**
 
 <img width="918" height="879" alt="image" src="https://github.com/user-attachments/assets/787d2769-331a-42e9-97b8-5624bdc3cff6" />
 
-**RF08**
+**RF08:**
 
 <img width="1187" height="829" alt="image" src="https://github.com/user-attachments/assets/d759bbce-97ca-4f7a-9e4b-50a7bce7c290" />
 
-**RF02**
+**RF02:**
 
 <img width="1069" height="864" alt="image" src="https://github.com/user-attachments/assets/b6262c0d-c51b-4f1e-a814-db3c8a532442" />
 
