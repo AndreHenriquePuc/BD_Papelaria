@@ -38,5 +38,5 @@ _Descrição da tela relativa à atividade 2._
 
 Tela para login da parte administrativa para consulta de histórico e relatório de vendas.
 
-[`Tela da atividade 1`](images/admin.png)
+![Tela login adm](images/admin.png)
 
