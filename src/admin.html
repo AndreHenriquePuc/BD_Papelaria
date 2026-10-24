@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área Administrativa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="menu">
+            <div class="menu-esquerda">
+                <h6 class="marca"><span class="ponto"></span>SEU DOCUMENTO IMPRESSO</h6>
+                <h6 class="etiqueta">ÁREA ADMINISTRATIVA</h6>
+            </div>
+            <a href="#" class="voltar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                <h6 id="inicio">Voltar ao início</h6>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section class="direito">
+            <h6>UM NOVO CAPÍTULO PARA SUA IMPRESSÃO</h6>
+            <h1>Boas ideias chegam. <br> Você dá vida <br> a cada uma.</h1>
+            <p>Entre com seu acesso administrativo e cuide dos pedidos de impressão enviados pelos seus clientes, do
+                recebimento à conclusão.</p>
+
+            <div class="desenho">
+                <!-- Papel de trás -->
+                <div class="papel papel-tras"></div>
+
+                <!-- Papel da frente -->
+                <div class="papel papel-frente">
+                    <span class="papel-rotulo">CADA DETALHE CONTA</span>
+                    <h3 class="papel-titulo">Uma boa <br> ideia merece <br> papel.</h3>
+                    <div class="papel-bloco"></div>
+                    <div class="papel-linha"></div>
+                    <div class="papel-linha papel-linha-curta"></div>
+                    <span class="papel-rodape">SEU PROJETO · 01</span>
+                </div>
+
+                <!-- Selo flutuante -->
+                <div class="selo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M8 12l3 3 5-6" />
+                    </svg>
+                    <span>Pronto para receber ideias</span>
+                </div>
+            </div>
+
+
+        </section>
+
+        <section class="form">
+            <div class="cartao">
+                <h6>ACESSO DO ADMINISTRADOR</h6>
+                <h2>Acesso Administrativo</h2>
+                <p class="subtitulo">Um espaço para organizar cada impressão com cuidado.</p>
+
+                <form action="#" method="post">
+                    <div class="campo">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" placeholder="voce@exemplo.com.br" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="senha">Senha</label>
+                        <div class="campo-senha">
+                            <input type="password" id="senha" name="senha" placeholder="Digite sua senha aqui"
+                                minlength="8" required>
+                            <button type="button" class="olho" aria-label="Mostrar ou ocultar senha">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path
+                                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                                    <path d="M1 1l22 22" />
+                                </svg>
+                            </button>
+                        </div>
+                        <small>Use ao menos 8 caracteres, com letras e números.</small>
+                    </div>
+
+                    <button type="submit" class="botao">
+                        Entrar na conta de administrador
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                    </button>
+
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Feito para imprimir. Pensado para facilitar.</p>
+        <p>Todos os direitos reservados.</p>
+        <nav>
+            <a href="#" class="ajuda">Precisa de ajuda?</a>
+        </nav>
+    </footer>
+</body>
+
+</html>
