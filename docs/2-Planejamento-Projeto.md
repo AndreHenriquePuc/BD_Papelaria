@@ -49,7 +49,7 @@ O acompanhamento detalhado das Histórias de Usuário, subtarefas e responsávei
 > 
 > * **Sprint 1:** [Acesse o Quadro da Sprint 1 aqui](https://github.com/orgs/seu-grupo/projects/1)
 > * **Sprint 2:** [Acesse o Quadro da Sprint 2 aqui](https://trello.com/invite/b/6aac75d6514dcc76a4c19df3/ATTI69916ef8db5492585cecb9c598c71fad64B2EC1F/meu-quadro-do-trello)
-> * **Sprint 3:** [Acesse o Quadro da Sprint 3 aqui](https://github.com/orgs/seu-grupo/projects/3)
+> * **Sprint 3:** [Acesse o Quadro da Sprint 3 aqui](https://trello.com/b/KAOTcSS5/sprint-3)
 > * **Sprint 4:** [Acesse o Quadro da Sprint 4 aqui](https://github.com/orgs/seu-grupo/projects/4)
 > * **Sprint 5:** [Acesse o Quadro da Sprint 5 aqui](https://github.com/orgs/seu-grupo/projects/5)
 ---
