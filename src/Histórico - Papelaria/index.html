@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórico de pedidos recebidos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong>Seu Documento Impresso</strong>
+    <span>Marina Costa (Administradora)</span>
+  </header>
+  <main>
+    <h1>Histórico de pedidos recebidos</h1>
+    <p class="subtitulo">Acompanhe as impressões enviadas pelos seus clientes.</p>
+    <form id="filters">
+      <label>
+        Buscar pedido
+        <input type="text" id="busca" placeholder="Nº, cliente ou arquivo">
+      </label>
+      <label>
+        Status
+        <select id="status">
+          <option value="">Todos</option>
+          <option value="recebido">Recebido</option>
+          <option value="producao">Em produção</option>
+          <option value="concluido">Concluído</option>
+        </select>
+      </label>
+      <label>
+        De
+        <input type="date" id="dataInicio" value="2026-10-01">
+      </label>
+      <label>
+        Até
+        <input type="date" id="dataFim" value="2026-10-23">
+      </label>
+      <button type="submit">Filtrar</button>
+      <button type="button" id="limpar" class="secundario">Limpar</button>
+    </form>
+    <div class="barra">
+      <span>Todos os pedidos: <strong id="contador">5</strong></span>
+      <button type="button" id="ordenar" class="secundario">Mais recentes primeiro ⇅</button>
+    </div>
+    <table id="tabela">
+      <thead>
+        <tr>
+          <th>Pedido</th>
+          <th>Data</th>
+          <th>Cliente</th>
+          <th>Arquivo</th>
+          <th>Configuração</th>
+          <th>Qtd.</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-status="recebido" data-date="2026-10-23T10:42">
+          <td><strong>#1048</strong></td>
+          <td>23/10/2026<small>10:42</small></td>
+          <td>Ana Oliveira<small>ana@exemplo.com.br</small></td>
+          <td>apresentacao.pdf<small>12 páginas · 2,4 MB</small></td>
+          <td>A4 · Retrato · Colorido<small>Margem: 10 mm · Escala: 100%</small></td>
+          <td>3 cópias</td>
+          <td><span class="status recebido">Recebido</span></td>
+          <td><a href="#">Ver detalhes</a></td>
+        </tr>
+        <tr data-status="recebido" data-date="2026-10-23T09:18">
+          <td><strong>#1047</strong></td>
+          <td>23/10/2026<small>09:18</small></td>
+          <td>Pedro Santos<small>pedro@exemplo.com.br</small></td>
+          <td>portfolio.pdf<small>8 páginas · 5,1 MB</small></td>
+          <td>A3 · Paisagem · Colorido<small>Margem: 5 mm · Escala: 100%</small></td>
+          <td>2 cópias</td>
+          <td><span class="status recebido">Recebido</span></td>
+          <td><a href="#">Ver detalhes</a></td>
+        </tr>
+        <tr data-status="producao" data-date="2026-10-22T16:35">
+          <td><strong>#1046</strong></td>
+          <td>22/10/2026<small>16:35</small></td>
+          <td>Camila Rocha<small>camila@exemplo.com.br</small></td>
+          <td>apostila_curso.pdf<small>48 páginas · 8,6 MB</small></td>
+          <td>A4 · Retrato · Preto e branco<small>Margem: 15 mm · Escala: 95%</small></td>
+          <td>10 cópias</td>
+          <td><span class="status producao">Em produção</span></td>
+          <td><a href="#">Ver detalhes</a></td>
+        </tr>
+        <tr data-status="concluido" data-date="2026-10-21T14:07">
+          <td><strong>#1045</strong></td>
+          <td>21/10/2026<small>14:07</small></td>
+          <td>Lucas Almeida<small>lucas@exemplo.com.br</small></td>
+          <td>contrato.pdf<small>6 páginas · 0,8 MB</small></td>
+          <td>Ofício · Retrato · Preto e branco<small>Margem: 10 mm · Escala: 100%</small></td>
+          <td>2 cópias</td>
+          <td><span class="status concluido">Concluído</span></td>
+          <td><a href="#">Ver detalhes</a></td>
+        </tr>
+        <tr data-status="concluido" data-date="2026-10-20T11:52">
+          <td><strong>#1044</strong></td>
+          <td>20/10/2026<small>11:52</small></td>
+          <td>Beatriz Lima<small>bia@exemplo.com.br</small></td>
+          <td>convite_evento.pdf<small>1 página · 1,2 MB</small></td>
+          <td>Carta · Paisagem · Colorido<small>Margem: 5 mm · Escala: 100%</small></td>
+          <td>50 cópias</td>
+          <td><span class="status concluido">Concluído</span></td>
+          <td><a href="#">Ver detalhes</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p id="vazio" hidden>Nenhum pedido encontrado com esses filtros.</p>
+    <p id="resumo" class="rodape">Mostrando 1 a 5 de 5 pedidos</p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
