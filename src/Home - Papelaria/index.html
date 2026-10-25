@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Início — Seu documento impresso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="#"><span class="dot"></span>Seu documento impresso</a>
+    <nav class="links">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#ajuda">Ajuda</a>
+      <a href="#" class="admin">Administrador <span aria-hidden="true">→</span></a>
+    </nav>
+    <a class="link-green" href="#configurar">Configurar impressão →</a>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- HERO -->
+  <section class="hero" id="configurar">
+    <div class="hero-text">
+      <p class="eyebrow">Bem-vindo à sua impressão personalizada</p>
+      <h1>Suas ideias.<br>No papel.<br>Do seu jeito.</h1>
+      <p class="lead">Do PDF à folha: escolha o formato, ajuste os detalhes e veja como seu documento vai ficar antes de imprimir.</p>
+      <a href="#" class="btn">Configurar minha impressão <span aria-hidden="true">→</span></a>
+      <p class="small">Comece com um arquivo PDF de até 20 MB.</p>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-head"><span>Sua impressão, em detalhes</span><span class="muted">Exemplo de prévia</span></div>
+      <div class="preview-stage" id="stage">
+        <div class="sheet" id="sheet">
+          <div class="sheet-inner">
+            <small>Apresentação do projeto</small>
+            <h3>Uma apresentação clara começa nos detalhes.</h3>
+            <p>Cada detalhe importa, até conseguir bem colocado fica mais na hora de apresentar suas ideias.</p>
+            <div class="note"><b>Pensado para causar uma boa impressão.</b><br>Se parece ao vivo, imprima.</div>
+            <div class="line"></div><div class="line short"></div>
+          </div>
+        </div>
+        <button class="chip" id="chip" type="button" title="Clique para alternar a prévia">
+          <span class="dot"></span><span id="chipText">A4 · Retrato · Colorido</span>
+        </button>
+      </div>
+      <p class="preview-foot">⟳ Cada ajuste aparece na prévia em tempo real.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona">
+    <p class="eyebrow">Como funciona</p>
+    <h2>Do arquivo à impressão, em três passos.</h2>
+    <div class="steps">
+      <article class="card">
+        <span class="num">1</span>
+        <h4>Envie seu PDF</h4>
+        <p>Arraste o arquivo para a área de envio ou selecione um documento no computador.</p>
+        <small>PDF de até 20 MB</small>
+      </article>
+      <article class="card">
+        <span class="num">2</span>
+        <h4>Deixe do seu jeito</h4>
+        <p>Escolha a folha, a orientação, as margens, a escala e as cores da impressão.</p>
+        <small>Ajustes reunidos em um só lugar</small>
+      </article>
+      <article class="card">
+        <span class="num">3</span>
+        <h4>Confira e imprima</h4>
+        <p>Veja o resultado na prévia e revise suas escolhas no resumo antes de imprimir.</p>
+        <small>Pré-visualização em tempo real</small>
+      </article>
+    </div>
+  </section>
+
+  <!-- DETALHES -->
+  <section class="details">
+    <div>
+      <p class="eyebrow">Cada detalhe conta</p>
+      <h2>Uma impressão que combina com seu conteúdo.</h2>
+    </div>
+    <ul>
+      <li>
+        <span class="icon"><i class="i-portrait"></i></span>
+        <div><b>A folha certa para seu documento</b><p>Escolha entre A4, Carta, Ofício e A3.</p></div>
+      </li>
+      <li>
+        <span class="icon"><i class="i-landscape"></i></span>
+        <div><b>Seu conteúdo bem posicionado</b><p>Ajuste retrato ou paisagem, margens e escala de impressão.</p></div>
+      </li>
+      <li>
+        <span class="icon"><i class="i-colors"></i></span>
+        <div><b>As cores do seu jeito</b><p>Use colorido ou preto e branco e defina a cor dos destaques.</p></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div>
+      <h2>Vamos colocar suas ideias no papel?</h2>
+      <p>Tenha seu PDF em mãos. O próximo passo é deixar a impressão do seu jeito.</p>
+    </div>
+    <a href="#" class="btn">Configurar minha impressão <span aria-hidden="true">→</span></a>
+  </section>
+
+  <p class="help" id="ajuda">Precisa de ajuda para preparar seu arquivo? <a href="#">Acesse a ajuda →</a></p>
+  <hr>
+</main>
+
+<footer class="container foot">
+  <a class="brand" href="#"><span class="dot"></span>Seu documento impresso</a>
+  <span class="muted">Configure, confira e imprima</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
