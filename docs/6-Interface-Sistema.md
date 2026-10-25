@@ -40,3 +40,12 @@ Tela para login da parte administrativa para consulta de histórico e relatório
 
 ![Tela login adm](images/admin.png)
 
+
+## 6.5. Tela Histórico
+
+Tela para consulta do histórico dos pedidos feitos pelos clientes
+
+![Tela login adm](images/historico.png)
+
+
+
