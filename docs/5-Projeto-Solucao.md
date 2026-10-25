@@ -68,25 +68,31 @@ O **Back-End** será responsável pelo processamento das informações e pela co
 ## 5.3. Wireframes (Esquemáticas de Tela)
 Os wireframes estruturam o layout, a disposição dos elementos e a experiência de uso (*User Experience*), definindo de forma esquemática a interface visual antes de iniciar a codificação. Eles devem refletir as interações necessárias para atender às Histórias de Usuário e aos Requisitos Funcionais, materializando graficamente o fluxo que a persona executará no sistema.
 
-**RF06:**
-
-<img width="1074" height="817" alt="image" src="https://github.com/user-attachments/assets/fa32f3c1-f66b-42c2-8ea5-39b4f0944fe2" />
-
-**RF03 e RF04:**
-
-<img width="1071" height="818" alt="image" src="https://github.com/user-attachments/assets/90a444d4-2200-471a-a81b-d959b9a57d60" />
-
 **RF01:**
 
-<img width="918" height="879" alt="image" src="https://github.com/user-attachments/assets/787d2769-331a-42e9-97b8-5624bdc3cff6" />
+![rf01](images/rf01.png)
 
-**RF08:**
-
-<img width="1187" height="829" alt="image" src="https://github.com/user-attachments/assets/d759bbce-97ca-4f7a-9e4b-50a7bce7c290" />
 
 **RF02:**
 
-<img width="1069" height="864" alt="image" src="https://github.com/user-attachments/assets/b6262c0d-c51b-4f1e-a814-db3c8a532442" />
+![rf02](images/rf02.png)
+
+
+**RF03 e RF04:**
+
+![rf03 e rf04](images/rf03_rf04.png)
+
+
+**RF06:**
+
+![rf06](images/rf06.png)
+
+
+
+**RF08:**
+
+![rf08](images/rf08.png)
+
 
 Link do FIGMA: https://www.figma.com/design/gakE93TTrJ2GdldCxDVK98/Projeto-Papelada?node-id=0-1&t=P6pFCou7Rizte5tP-1
 
