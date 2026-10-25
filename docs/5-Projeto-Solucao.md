@@ -16,7 +16,7 @@ Descreva o ecossistema tecnol√≥gico adotado pela equipe para implementar a solu√
 | **SGBD** | MySQL |
 | **Front-end** | HTML, CSS, JavaScript  |
 | **Back-end** | Node.js |
-| **Deploy / Hospedagem** | GitHub Pages / Render / Vercel |
+| **Deploy / Hospedagem** |Netlify / Vercel |
 | **Gerenciamento de Projeto** | GitHub Projects (Sprints) |
 
 ---
