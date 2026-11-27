@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seu documento impresso</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <style id="page-style"></style>
+</head>
+<body>
+
+  <header class="topbar">
+    <nav class="container nav" aria-label="Principal">
+      <a href="#" class="nav__link is-active"><span class="dot" aria-hidden="true"></span>SEU DOCUMENTO IMPRESSO</a>
+      <a href="#" class="nav__link">Como funciona</a>
+      <a href="#" class="nav__link">Ajuda</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Impressão personalizada</p>
+        <h1 class="hero__title">Seu arquivo.<br>Do seu jeito.</h1>
+        <p class="hero__subtitle">Configure cada detalhe e veja exatamente como seu documento ficará na folha.</p>
+      </div>
+
+      <div class="badge-card">
+        <span class="badge-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        </span>
+        <div>
+          <p class="badge-card__title">Prévia em tempo real</p>
+          <p class="badge-card__text">Cada ajuste aparece instantaneamente.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+
+      <section class="card config" aria-label="Configurações de impressão">
+
+        <div class="step">
+          <div class="step__head">
+            <span class="step__num">1</span>
+            <div>
+              <h2 class="step__title">Qual arquivo vamos imprimir?</h2>
+              <p class="step__desc">Selecione seu PDF para personalizar a impressão.</p>
+            </div>
+          </div>
+
+          <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="file-error">
+            <div class="dropzone__empty" id="dropzone-empty">
+              <span class="dropzone__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+              </span>
+              <p class="dropzone__title">Solte um arquivo aqui ou selecione no computador</p>
+              <p class="dropzone__hint">PDF de até 20 MB</p>
+            </div>
+
+            <div class="dropzone__loading" id="dropzone-loading" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <p class="dropzone__hint">Abrindo seu PDF…</p>
+            </div>
+
+            <div class="dropzone__file" id="dropzone-file" hidden>
+              <span class="file-badge" aria-hidden="true">PDF</span>
+              <div class="file-info">
+                <p class="file-info__name" id="file-name"></p>
+                <p class="file-info__meta" id="file-meta"></p>
+              </div>
+              <div class="file-actions">
+                <button type="button" class="link-btn" id="btn-change">Trocar</button>
+                <button type="button" class="link-btn link-btn--muted" id="btn-remove">Remover</button>
+              </div>
+            </div>
+          </div>
+          <p class="form-error" id="file-error" role="alert"></p>
+        </div>
+
+        <div class="step">
+          <div class="step__head">
+            <span class="step__num">2</span>
+            <div>
+              <h2 class="step__title">Escolha o tipo de folha</h2>
+              <p class="step__desc">Um formato adequado para acomodar o seu conteúdo.</p>
+            </div>
+          </div>
+
+          <div class="options options--4" role="radiogroup" aria-label="Tipo de folha">
+            <label class="option">
+              <input type="radio" name="paper" value="A4">
+              <span class="paper-icon" aria-hidden="true"></span>
+              <span class="option__text"><span class="option__name">A4</span><span class="option__meta">210 × 297 mm</span></span>
+              <span class="option__check" aria-hidden="true"></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="paper" value="Carta">
+              <span class="paper-icon" aria-hidden="true"></span>
+              <span class="option__text"><span class="option__name">Carta</span><span class="option__meta">216 × 279 mm</span></span>
+              <span class="option__check" aria-hidden="true"></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="paper" value="Oficio">
+              <span class="paper-icon" aria-hidden="true"></span>
+              <span class="option__text"><span class="option__name">Ofício</span><span class="option__meta">216 × 330 mm</span></span>
+              <span class="option__check" aria-hidden="true"></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="paper" value="A3">
+              <span class="paper-icon" aria-hidden="true"></span>
+              <span class="option__text"><span class="option__name">A3</span><span class="option__meta">297 × 420 mm</span></span>
+              <span class="option__check" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step__head">
+            <span class="step__num">3</span>
+            <div>
+              <h2 class="step__title">Como a página deve ficar?</h2>
+              <p class="step__desc">Defina orientação, margens e escala de impressão.</p>
+            </div>
+          </div>
+
+          <div class="field__row">
+            <span>Orientação</span>
+            <span class="field__value" id="orientation-label">Retrato</span>
+          </div>
+          <div class="options options--2" role="radiogroup" aria-label="Orientação">
+            <label class="option option--lg">
+              <input type="radio" name="orientation" value="portrait">
+              <span class="paper-icon" aria-hidden="true"></span>
+              <span class="option__text"><span class="option__name">Retrato</span><span class="option__meta">Mais vertical</span></span>
+              <span class="option__check" aria-hidden="true"></span>
+            </label>
+            <label class="option option--lg">
+              <input type="radio" name="orientation" value="landscape">
+              <span class="paper-icon paper-icon--landscape" aria-hidden="true"></span>
+              <span class="option__text"><span class="option__name">Paisagem</span><span class="option__meta">Mais horizontal</span></span>
+              <span class="option__check" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="field">
+            <div class="field__row">
+              <label for="margin">Margens de segurança</label>
+              <output class="pill" id="margin-out" for="margin">10 mm</output>
+            </div>
+            <input type="range" class="range" id="margin" min="0" max="25" step="1" value="10">
+            <div class="range__labels"><span>Sem margens</span><span>25 mm</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field__row">
+              <label for="scale">Escala de impressão</label>
+              <output class="pill" id="scale-out" for="scale">100%</output>
+            </div>
+            <input type="range" class="range" id="scale" min="50" max="150" step="5" value="100">
+            <div class="range__labels"><span>50%</span><span>150%</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step__head">
+            <span class="step__num">4</span>
+            <div>
+              <h2 class="step__title">Defina as cores</h2>
+              <p class="step__desc">Escolha como reproduzir os detalhes do seu documento.</p>
+            </div>
+          </div>
+
+          <div class="options options--2" role="radiogroup" aria-label="Modo de cor">
+            <label class="option option--lg">
+              <input type="radio" name="color" value="color">
+              <span class="color-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7h2a4.6 4.6 0 0 0 4.6-4.6C21 6.4 17 3 12 3z" fill="#d9a35b"/><circle cx="7.5" cy="11" r="1.6" fill="#1f8a73"/><circle cx="10" cy="7" r="1.6" fill="#c8754f"/><circle cx="14.5" cy="7" r="1.6" fill="#1d5c4f"/><circle cx="17.2" cy="10.5" r="1.6" fill="#fff6e4"/></svg>
+              </span>
+              <span class="option__text"><span class="option__name">Colorido</span><span class="option__meta">Cores originais</span></span>
+              <span class="option__check" aria-hidden="true"></span>
+            </label>
+            <label class="option option--lg">
+              <input type="radio" name="color" value="gray">
+              <span class="color-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8.5" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="#111"/></svg>
+              </span>
+              <span class="option__text"><span class="option__name">Preto e branco</span><span class="option__meta">Tons de cinza</span></span>
+              <span class="option__check" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="accent-row">
+            <div>
+              <p class="accent-row__title">Cor dos destaques</p>
+              <p class="accent-row__desc">Aplicada aos títulos e elementos.</p>
+            </div>
+            <div class="swatches" role="radiogroup" aria-label="Cor dos destaques">
+              <button type="button" class="swatch" data-color="#1f8a73" style="--sw:#1f8a73" aria-label="Verde-água"></button>
+              <button type="button" class="swatch" data-color="#1d5c4f" style="--sw:#1d5c4f" aria-label="Verde-escuro"></button>
+              <button type="button" class="swatch" data-color="#e9b860" style="--sw:#e9b860" aria-label="Amarelo"></button>
+              <button type="button" class="swatch" data-color="#c8754f" style="--sw:#c8754f" aria-label="Terracota"></button>
+              <label class="swatch-custom" title="Outra cor">
+                <input type="color" id="custom-color" value="#1f8a73" aria-label="Escolher outra cor">
+                <span aria-hidden="true">+</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+
+        <section class="card preview" aria-label="Pré-visualização">
+          <div class="preview__head">
+            <div>
+              <p class="eyebrow">Pré-visualização</p>
+              <h2 class="preview__title">Sua impressão</h2>
+            </div>
+            <span class="live"><span class="dot" aria-hidden="true"></span>AO VIVO</span>
+          </div>
+
+          <div class="stage" id="stage">
+            <div class="sheet-frame" id="sheet-frame">
+              <div class="sheet" id="sheet">
+                <div class="safe" id="safe">
+                  <div class="safe__clip">
+                    <div class="safe__content" id="safe-content">
+
+                      <article class="doc" id="doc-sample">
+                        <p class="doc__eyebrow">Apresentação do projeto</p>
+                        <h3 class="doc__title">Uma apresentação clara começa nos detalhes.</h3>
+                        <p class="doc__text">Cada detalhe importa. Um conteúdo bem cuidado faz toda a diferença na hora de apresentar suas ideias.</p>
+                        <div class="doc__quote">
+                          <span class="doc__quote-mark">99</span>
+                          <div>
+                            <p class="doc__quote-title">Pensado para causar uma boa impressão.</p>
+                            <p class="doc__quote-text">Do arquivo ao papel, sem atrito.</p>
+                          </div>
+                        </div>
+                        <div class="doc__lines">
+                          <span style="width:100%"></span><span style="width:92%"></span><span style="width:58%"></span>
+                          <span class="gap" style="width:100%"></span><span style="width:96%"></span><span style="width:74%"></span>
+                        </div>
+                        <div class="doc__footer"><span>SEU PROJETO</span><span>01</span></div>
+                      </article>
+
+                      <img class="doc-pdf" id="doc-pdf" alt="Primeira página do seu PDF" hidden>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="stage__caption">A linha pontilhada representa a margem de impressão.</p>
+        </section>
+
+        <section class="summary" aria-label="Resumo">
+          <div class="summary__head">
+            <div>
+              <h2 class="summary__title">Está tudo certo!</h2>
+              <p class="summary__sub">Confira antes de imprimir</p>
+            </div>
+            <span class="summary__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/><path d="M5 16l.5 1.2 1.2.5-1.2.5L5 19.4l-.5-1.2-1.2-.5 1.2-.5z"/></svg>
+            </span>
+          </div>
+
+          <dl class="summary__list">
+            <div><dt>Papel</dt><dd id="sum-paper">A4</dd></div>
+            <div><dt>Orientação</dt><dd id="sum-orientation">Retrato</dd></div>
+            <div><dt>Margens</dt><dd id="sum-margin">10 mm</dd></div>
+            <div><dt>Cor</dt><dd id="sum-color">Colorido</dd></div>
+            <div><dt>Escala</dt><dd id="sum-scale">100%</dd></div>
+          </dl>
+
+          <button type="button" class="btn-print" id="btn-print">
+            <span id="btn-print-label">Imprimir agora</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+          </button>
+          <p class="summary__alert" id="print-alert" role="status"></p>
+          <p class="summary__note">Seu arquivo permanece no seu navegador.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="container footer">
+    <a href="#">Privacidade garantida</a>
+    <a href="#">Termos de uso</a>
+    <a href="#">Feito para imprimir</a>
+  </footer>
+
+  <div id="print-area" aria-hidden="true"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
