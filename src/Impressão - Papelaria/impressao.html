@@ -298,6 +298,34 @@
     <a href="../Home - Papelaria/home.html">Feito para imprimir</a>
   </footer>
 
+    <dialog class="pedido-dialog" id="pedido-dialog" aria-labelledby="pedido-titulo">
+    <form class="pedido-dialog__form" id="pedido-form" novalidate>
+      <h2 class="pedido-dialog__title" id="pedido-titulo">Quase lá!</h2>
+      <p class="pedido-dialog__text">Informe seus dados para enviarmos o pedido à papelaria.</p>
+
+      <label class="pedido-dialog__label" for="pedido-nome">Seu nome</label>
+      <input class="pedido-dialog__input" type="text" id="pedido-nome" maxlength="40" autocomplete="name" required>
+
+      <label class="pedido-dialog__label" for="pedido-email">Seu e-mail</label>
+      <input class="pedido-dialog__input" type="email" id="pedido-email" maxlength="50" autocomplete="email" required>
+
+      <p class="pedido-dialog__erro" id="pedido-erro" role="alert"></p>
+
+      <div class="pedido-dialog__acoes">
+        <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-cancelar">Cancelar</button>
+        <button type="submit" class="pedido-dialog__btn" id="pedido-enviar">Enviar pedido</button>
+      </div>
+    </form>
+
+    <div class="pedido-dialog__sucesso" id="pedido-sucesso" hidden>
+      <h2 class="pedido-dialog__title">Pedido enviado!</h2>
+      <p class="pedido-dialog__text" id="pedido-sucesso-texto"></p>
+      <div class="pedido-dialog__acoes">
+        <button type="button" class="pedido-dialog__btn" id="pedido-fechar">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
   <div id="print-area" aria-hidden="true"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>

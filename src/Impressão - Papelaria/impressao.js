@@ -66,6 +66,17 @@
     printAlert: $('#print-alert'),
     printArea: $('#print-area'),
     pageStyle: $('#page-style'),
+
+    dialog: $('#pedido-dialog'),
+    pedidoForm: $('#pedido-form'),
+    pedidoNome: $('#pedido-nome'),
+    pedidoEmail: $('#pedido-email'),
+    pedidoErro: $('#pedido-erro'),
+    btnCancelar: $('#pedido-cancelar'),
+    btnEnviar: $('#pedido-enviar'),
+    pedidoSucesso: $('#pedido-sucesso'),
+    pedidoSucessoTexto: $('#pedido-sucesso-texto'),
+    btnFechar: $('#pedido-fechar'),
   };
 
   const pdfjs = window.pdfjsLib || null;
@@ -270,7 +281,36 @@
     showDropzone('empty');
   }
 
-  async function printNow() {
+  // Envia o pedido ao servidor e devolve o número do pedido
+  async function registrarImpressao(nome, email) {
+    const resposta = await fetch('/api/impressoes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nome_cliente: nome,
+        email_cliente: email,
+        nome_documento: state.file.name,
+        paginas: state.pdf.numPages,
+        tamanho_arquivo_mb: Number((state.file.size / (1024 * 1024)).toFixed(2)),
+        copias: 1,
+        tamanho_papel: PAPERS[state.paper].label,
+        orientacao: state.orientation === 'portrait' ? 'Retrato' : 'Paisagem',
+        colorida: state.color === 'color',
+        margem_mm: state.margin,
+        escala: state.scale
+      })
+    });
+
+    if (!resposta.ok) {
+      throw new Error('O servidor respondeu com status ' + resposta.status);
+    }
+
+    const dados = await resposta.json();
+    return dados.cod_pedido;
+  }
+
+  // Clique em "Imprimir agora": abre a tela de nome e e-mail
+  function abrirPedido() {
     el.printAlert.textContent = '';
 
     if (!state.pdf) {
@@ -279,6 +319,57 @@
       el.dropzone.focus({ preventScroll: true });
       return;
     }
+
+    el.pedidoErro.textContent = '';
+    el.pedidoForm.hidden = false;
+    el.pedidoSucesso.hidden = true;
+    el.dialog.showModal();
+    el.pedidoNome.focus();
+  }
+
+  // Envio do formulário de nome e e-mail
+  async function enviarPedido(e) {
+    e.preventDefault();
+    el.pedidoErro.textContent = '';
+
+    const nome = el.pedidoNome.value.trim();
+    const email = el.pedidoEmail.value.trim();
+
+    if (nome.length < 2) {
+      el.pedidoErro.textContent = 'Informe o seu nome.';
+      el.pedidoNome.focus();
+      return;
+    }
+    if (!email || !el.pedidoEmail.checkValidity()) {
+      el.pedidoErro.textContent = 'Informe um e-mail válido.';
+      el.pedidoEmail.focus();
+      return;
+    }
+
+    el.btnEnviar.disabled = true;
+    el.btnEnviar.textContent = 'Enviando…';
+
+    try {
+      const codPedido = await registrarImpressao(nome, email);
+
+      el.pedidoSucessoTexto.textContent =
+        `Seu pedido #${codPedido} foi enviado à papelaria. Guarde esse número para acompanhar a sua impressão.`;
+      el.pedidoForm.hidden = true;
+      el.pedidoSucesso.hidden = false;
+      el.btnFechar.focus();
+    } catch (err) {
+      console.error('Erro ao enviar o pedido:', err);
+      el.pedidoErro.textContent = 'Não foi possível enviar o pedido à papelaria. Tente novamente.';
+    } finally {
+      el.btnEnviar.disabled = false;
+      el.btnEnviar.textContent = 'Enviar pedido';
+    }
+  }
+
+  // Impressão pelo navegador (não é mais chamada ao clicar em "Imprimir agora").
+  // Para voltar a abrir a janela de impressão do navegador, chame imprimirNoNavegador().
+  async function imprimirNoNavegador() {
+    if (!state.pdf) return;
 
     const pdf = state.pdf;
     const { w, h } = getDims();
@@ -421,7 +512,19 @@
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => e.preventDefault());
 
-    el.btnPrint.addEventListener('click', printNow);
+    el.btnPrint.addEventListener('click', abrirPedido);
+    el.pedidoForm.addEventListener('submit', enviarPedido);
+    el.btnCancelar.addEventListener('click', () => el.dialog.close());
+    el.btnFechar.addEventListener('click', () => el.dialog.close());
+
+    // Depois de um pedido enviado, limpa o arquivo para não enviar o mesmo pedido duas vezes
+    el.dialog.addEventListener('close', () => {
+      if (!el.pedidoSucesso.hidden) {
+        el.pedidoNome.value = '';
+        el.pedidoEmail.value = '';
+        clearFile();
+      }
+    });
 
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => renderPreview()).observe(el.stage);

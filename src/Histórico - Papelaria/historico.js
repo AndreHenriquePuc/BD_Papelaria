@@ -10,7 +10,109 @@ const contador = document.getElementById("contador");
 const resumo = document.getElementById("resumo");
 const vazio = document.getElementById("vazio");
 
+const PAGINA_LOGIN = "../Admin  - Papelaria/admin.html";
+
+const NOMES_STATUS = {
+  recebido: "Recebido",
+  producao: "Em produção",
+  concluido: "Concluído"
+};
+
+// Só entra quem fez login no servidor
+const token = sessionStorage.getItem("adminToken");
+if (!token) {
+  window.location.href = PAGINA_LOGIN;
+}
+
 let maisRecentesPrimeiro = true;
+
+function criarCelula(texto, pequeno) {
+  const td = document.createElement("td");
+  td.append(texto);
+  if (pequeno) {
+    const small = document.createElement("small");
+    small.textContent = pequeno;
+    td.appendChild(small);
+  }
+  return td;
+}
+
+function criarLinha(i) {
+  const data = new Date(i.data_hora);
+  const tr = document.createElement("tr");
+  tr.dataset.status = i.status;
+  tr.dataset.date = data.toISOString();
+
+  // Pedido
+  const tdPedido = document.createElement("td");
+  const strong = document.createElement("strong");
+  strong.textContent = "#" + i.cod_pedido;
+  tdPedido.appendChild(strong);
+  tr.appendChild(tdPedido);
+
+  // Data
+  tr.appendChild(criarCelula(
+    data.toLocaleDateString("pt-BR"),
+    data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+  ));
+
+  // Cliente
+  tr.appendChild(criarCelula(i.nome_cliente || "Sem nome", i.email_cliente || ""));
+
+  // Arquivo
+  const detalhesArquivo =
+    i.paginas + (i.paginas === 1 ? " página" : " páginas") +
+    (i.tamanho_arquivo_mb
+      ? " · " + Number(i.tamanho_arquivo_mb).toFixed(1).replace(".", ",") + " MB"
+      : "");
+  tr.appendChild(criarCelula(i.nome_documento, detalhesArquivo));
+
+  // Configuração
+  tr.appendChild(criarCelula(
+    i.tamanho_papel + " · " + i.orientacao + " · " + (i.colorida ? "Colorido" : "Preto e branco"),
+    "Margem: " + i.margem_mm + " mm · Escala: " + i.escala + "%"
+  ));
+
+  // Quantidade
+  tr.appendChild(criarCelula(i.copias + (i.copias === 1 ? " cópia" : " cópias")));
+
+  // Status
+  const tdStatus = document.createElement("td");
+  const span = document.createElement("span");
+  span.className = "status " + i.status;
+  span.textContent = NOMES_STATUS[i.status] || i.status;
+  tdStatus.appendChild(span);
+  tr.appendChild(tdStatus);
+
+  // Detalhes
+  const tdLink = document.createElement("td");
+  const link = document.createElement("a");
+  link.href = "#";
+  link.textContent = "Ver detalhes";
+  tdLink.appendChild(link);
+  tr.appendChild(tdLink);
+
+  return tr;
+}
+
+async function carregarHistorico() {
+  const resposta = await fetch("/api/impressoes", {
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  if (resposta.status === 401) {
+    sessionStorage.removeItem("adminToken");
+    window.location.href = PAGINA_LOGIN;
+    return;
+  }
+
+  const impressoes = await resposta.json();
+  tbody.innerHTML = "";
+  impressoes.forEach((i) => tbody.appendChild(criarLinha(i)));
+
+  ordenar();
+  filtrar();
+}
 
 function filtrar() {
   const termo = busca.value.trim().toLowerCase();
@@ -68,8 +170,8 @@ status.addEventListener("change", filtrar);
 btnLimpar.addEventListener("click", () => {
   busca.value = "";
   status.value = "";
-  dataInicio.value = "2026-10-01";
-  dataFim.value = "2026-10-23";
+  dataInicio.value = "";
+  dataFim.value = "";
   filtrar();
 });
 
@@ -78,5 +180,6 @@ btnOrdenar.addEventListener("click", () => {
   ordenar();
 });
 
-ordenar();
-filtrar();
+dataInicio.value = "";
+dataFim.value = "";
+carregarHistorico();
