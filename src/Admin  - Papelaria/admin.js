@@ -24,7 +24,7 @@ form.addEventListener('submit', (e) => {
 
     if (email === ADMIN.email && senha === ADMIN.senha) {
         sessionStorage.setItem('adminLogado', 'true');
-        window.location.href = 'historico.html';
+        window.location.href = '../Histórico - Papelaria/historico.html';
     } else {
         erro.textContent = 'E-mail ou senha incorretos. Tente novamente.';
         erro.hidden = false;

@@ -19,10 +19,3 @@ chip.addEventListener('click', () => {
   chipText.textContent = e.texto;
 });
 
-// Botões "Configurar minha impressão": aviso simples (funcionalidade não incluída)
-document.querySelectorAll('.btn').forEach(btn => {
-  btn.addEventListener('click', ev => {
-    ev.preventDefault();
-    alert('Aqui começaria o envio do PDF. Esta etapa ainda não foi implementada.');
-  });
-});

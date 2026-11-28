@@ -339,16 +339,6 @@ footer {
     font-size: 10px;
 }
 
-footer nav {
-    display: flex;
-    gap: 1.6rem;
-}
-
-footer .ajuda {
-    color: var(--verde);
-    font-weight: 600;
-}
-
 /* ---------- Responsivo ---------- */
 @media (max-width: 860px) {
     header,
