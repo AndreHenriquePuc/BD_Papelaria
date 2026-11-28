@@ -369,3 +369,18 @@ footer .ajuda {
         padding: 1rem 1.5rem;
     }
 }
+
+/* ---------- Mensagem de erro do login ---------- */
+.erro {
+    margin-top: 1rem;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #fdecec;
+    color: #a12525;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.erro[hidden] {
+    display: none;
+}
