@@ -57,7 +57,10 @@ function criarLinha(i) {
   ));
 
   // Cliente
-  tr.appendChild(criarCelula(i.nome_cliente || "Sem nome", i.email_cliente || ""));
+    tr.appendChild(criarCelula(
+    i.nome_cliente || "Sem nome",
+    [i.email_cliente, i.telefone_cliente].filter(Boolean).join(" · ")
+  ));
 
   // Arquivo
   const detalhesArquivo =

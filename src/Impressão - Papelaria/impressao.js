@@ -71,6 +71,7 @@
     pedidoForm: $('#pedido-form'),
     pedidoNome: $('#pedido-nome'),
     pedidoEmail: $('#pedido-email'),
+    pedidoTelefone: $('#pedido-telefone'),
     pedidoErro: $('#pedido-erro'),
     btnCancelar: $('#pedido-cancelar'),
     btnEnviar: $('#pedido-enviar'),
@@ -282,13 +283,14 @@
   }
 
   // Envia o pedido ao servidor e devolve o número do pedido
-  async function registrarImpressao(nome, email) {
+   async function registrarImpressao(nome, email, telefone) {
     const resposta = await fetch('/api/impressoes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         nome_cliente: nome,
         email_cliente: email,
+        telefone_cliente: telefone,
         nome_documento: state.file.name,
         paginas: state.pdf.numPages,
         tamanho_arquivo_mb: Number((state.file.size / (1024 * 1024)).toFixed(2)),
@@ -334,6 +336,7 @@
 
     const nome = el.pedidoNome.value.trim();
     const email = el.pedidoEmail.value.trim();
+    const telefone = el.pedidoTelefone.value.trim();
 
     if (nome.length < 2) {
       el.pedidoErro.textContent = 'Informe o seu nome.';
@@ -345,12 +348,17 @@
       el.pedidoEmail.focus();
       return;
     }
+    if (telefone.replace(/\D/g, '').length < 10) {
+      el.pedidoErro.textContent = 'Informe um telefone válido, com DDD.';
+      el.pedidoTelefone.focus();
+      return;
+    }
 
     el.btnEnviar.disabled = true;
     el.btnEnviar.textContent = 'Enviando…';
 
     try {
-      const codPedido = await registrarImpressao(nome, email);
+      const codPedido = await registrarImpressao(nome, email, telefone);
 
       el.pedidoSucessoTexto.textContent =
         `Seu pedido #${codPedido} foi enviado à papelaria. Guarde esse número para acompanhar a sua impressão.`;
@@ -512,6 +520,16 @@
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => e.preventDefault());
 
+    el.pedidoTelefone.addEventListener('input', () => {
+      const d = el.pedidoTelefone.value.replace(/\D/g, '').slice(0, 11);
+      let t = d;
+      if (d.length > 10) t = `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+      else if (d.length > 6) t = `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+      else if (d.length > 2) t = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+      else if (d.length > 0) t = `(${d}`;
+      el.pedidoTelefone.value = t;
+    });
+
     el.btnPrint.addEventListener('click', abrirPedido);
     el.pedidoForm.addEventListener('submit', enviarPedido);
     el.btnCancelar.addEventListener('click', () => el.dialog.close());
@@ -522,6 +540,7 @@
       if (!el.pedidoSucesso.hidden) {
         el.pedidoNome.value = '';
         el.pedidoEmail.value = '';
+        el.pedidoTelefone.value = '';
         clearFile();
       }
     });

@@ -846,3 +846,7 @@ a { color: inherit; }
     grid-template-columns: 1fr;
   }
 }
+
+.pedido-dialog__campo--largo {
+  grid-column: 1 / -1;
+}
