@@ -662,11 +662,13 @@ a { color: inherit; }
 }
 
 .pedido-dialog {
+  margin: auto;
   border: none;
-  border-radius: 16px;
+  border-radius: 8px;
   padding: 0;
   width: 92%;
-  max-width: 420px;
+  max-width: 640px;
+  background: #e3dfd4;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
   font-family: 'Inter', sans-serif;
   color: #1a1a1a;
@@ -680,7 +682,7 @@ a { color: inherit; }
 .pedido-dialog__sucesso {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 18px;
   padding: 28px;
 }
 
@@ -689,57 +691,127 @@ a { color: inherit; }
   display: none;
 }
 
+.pedido-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pedido-dialog__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #d3ebe3;
+  color: #1f8a73;
+}
+
 .pedido-dialog__title {
   margin: 0;
-  font-family: 'Lora', serif;
-  font-size: 24px;
-  color: #1d5c4f;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
 }
 
 .pedido-dialog__text {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #555555;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #77736a;
+}
+
+.pedido-dialog__campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.pedido-dialog__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .pedido-dialog__label {
-  margin-top: 6px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a867a;
+}
+
+.pedido-dialog__wrap {
+  position: relative;
+}
+
+.pedido-dialog__icone {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: #6b8f85;
+  pointer-events: none;
 }
 
 .pedido-dialog__input {
-  padding: 10px 12px;
-  border: 1px solid #cccccc;
-  border-radius: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #ebe8df;
+  border-radius: 6px;
+  background: #ffffff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
+  color: #1a1a1a;
+}
+
+.pedido-dialog__input--icone {
+  padding-left: 38px;
+}
+
+.pedido-dialog__input::placeholder {
+  color: #9b978c;
 }
 
 .pedido-dialog__input:focus {
-  outline: 2px solid #1f8a73;
+  outline: none;
   border-color: #1f8a73;
+  box-shadow: 0 0 0 3px #cfe6de;
 }
 
 .pedido-dialog__erro {
-  min-height: 18px;
-  margin: 4px 0 0;
+  min-height: 16px;
+  margin: -6px 0 0;
   font-size: 13px;
   color: #c0392b;
+}
+
+.pedido-dialog__destaque {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #1f8a73;
+  border-radius: 6px;
+  background: #e4f0ea;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #1d5c4f;
 }
 
 .pedido-dialog__acoes {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 8px;
 }
 
 .pedido-dialog__btn {
-  padding: 10px 18px;
-  border: none;
-  border-radius: 8px;
+  padding: 11px 20px;
+  border: 1px solid #1f8a73;
+  border-radius: 6px;
   background: #1f8a73;
   color: #ffffff;
   font-family: inherit;
@@ -750,6 +822,7 @@ a { color: inherit; }
 
 .pedido-dialog__btn:hover {
   background: #1d5c4f;
+  border-color: #1d5c4f;
 }
 
 .pedido-dialog__btn:disabled {
@@ -758,10 +831,18 @@ a { color: inherit; }
 }
 
 .pedido-dialog__btn--sec {
-  background: #eeeeee;
+  border-color: #ebe8df;
+  background: #ffffff;
   color: #333333;
 }
 
 .pedido-dialog__btn--sec:hover {
-  background: #dddddd;
+  background: #f3f1ea;
+  border-color: #d8d4c8;
+}
+
+@media (max-width: 520px) {
+  .pedido-dialog__campos {
+    grid-template-columns: 1fr;
+  }
 }

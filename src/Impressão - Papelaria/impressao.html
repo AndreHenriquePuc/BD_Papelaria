@@ -300,14 +300,30 @@
 
     <dialog class="pedido-dialog" id="pedido-dialog" aria-labelledby="pedido-titulo">
     <form class="pedido-dialog__form" id="pedido-form" novalidate>
-      <h2 class="pedido-dialog__title" id="pedido-titulo">Quase lá!</h2>
-      <p class="pedido-dialog__text">Informe seus dados para enviarmos o pedido à papelaria.</p>
+      <div class="pedido-dialog__head">
+        <span class="pedido-dialog__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <div>
+          <h2 class="pedido-dialog__title" id="pedido-titulo">Quem está fazendo o pedido?</h2>
+          <p class="pedido-dialog__text">Usamos esses dados para enviar o pedido à papelaria.</p>
+        </div>
+      </div>
 
-      <label class="pedido-dialog__label" for="pedido-nome">Seu nome</label>
-      <input class="pedido-dialog__input" type="text" id="pedido-nome" maxlength="40" autocomplete="name" required>
+      <div class="pedido-dialog__campos">
+        <div class="pedido-dialog__campo">
+          <label class="pedido-dialog__label" for="pedido-nome">Seu nome</label>
+          <input class="pedido-dialog__input" type="text" id="pedido-nome" placeholder="Digite seu nome" maxlength="40" autocomplete="name" required>
+        </div>
 
-      <label class="pedido-dialog__label" for="pedido-email">Seu e-mail</label>
-      <input class="pedido-dialog__input" type="email" id="pedido-email" maxlength="50" autocomplete="email" required>
+        <div class="pedido-dialog__campo">
+          <label class="pedido-dialog__label" for="pedido-email">E-mail</label>
+          <div class="pedido-dialog__wrap">
+            <svg class="pedido-dialog__icone" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <input class="pedido-dialog__input pedido-dialog__input--icone" type="email" id="pedido-email" placeholder="voce@exemplo.com" maxlength="50" autocomplete="email" required>
+          </div>
+        </div>
+      </div>
 
       <p class="pedido-dialog__erro" id="pedido-erro" role="alert"></p>
 
@@ -318,8 +334,18 @@
     </form>
 
     <div class="pedido-dialog__sucesso" id="pedido-sucesso" hidden>
-      <h2 class="pedido-dialog__title">Pedido enviado!</h2>
-      <p class="pedido-dialog__text" id="pedido-sucesso-texto"></p>
+      <div class="pedido-dialog__head">
+        <span class="pedido-dialog__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </span>
+        <div>
+          <h2 class="pedido-dialog__title">Pedido enviado!</h2>
+          <p class="pedido-dialog__text">A papelaria já recebeu o seu pedido.</p>
+        </div>
+      </div>
+
+      <p class="pedido-dialog__destaque" id="pedido-sucesso-texto"></p>
+
       <div class="pedido-dialog__acoes">
         <button type="button" class="pedido-dialog__btn" id="pedido-fechar">Fechar</button>
       </div>

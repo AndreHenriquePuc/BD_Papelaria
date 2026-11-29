@@ -1,0 +1,12 @@
+{
+  "6": {
+    "nome_cliente": "garilei",
+    "email_cliente": "garieli@gmail.com",
+    "paginas": 3,
+    "tamanho_arquivo_mb": 0.69,
+    "tamanho_papel": "A3",
+    "orientacao": "Paisagem",
+    "margem_mm": 10,
+    "escala": 95
+  }
+}
