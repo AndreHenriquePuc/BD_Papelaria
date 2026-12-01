@@ -37,17 +37,34 @@ function criarCelula(texto, pequeno) {
   return td;
 }
 
+function descreverArquivo(a) {
+  const partes = [];
+  if (a.paginas) {
+    partes.push(a.paginas + (a.paginas === 1 ? " página" : " páginas"));
+  }
+  if (a.tamanho_arquivo_mb) {
+    partes.push(Number(a.tamanho_arquivo_mb).toFixed(1).replace(".", ",") + " MB");
+  }
+  return partes.join(" · ");
+}
+
 function criarLinha(i) {
   const data = new Date(i.data_hora);
   const tr = document.createElement("tr");
   tr.dataset.status = i.status;
   tr.dataset.date = data.toISOString();
 
-  // Pedido
+  
+  // Pedido (número e serviço escolhido)
   const tdPedido = document.createElement("td");
   const strong = document.createElement("strong");
   strong.textContent = "#" + i.cod_pedido;
   tdPedido.appendChild(strong);
+  if (i.categoria) {
+    const small = document.createElement("small");
+    small.textContent = i.categoria;
+    tdPedido.appendChild(small);
+  }
   tr.appendChild(tdPedido);
 
   // Data
@@ -57,18 +74,27 @@ function criarLinha(i) {
   ));
 
   // Cliente
-    tr.appendChild(criarCelula(
+  tr.appendChild(criarCelula(
     i.nome_cliente || "Sem nome",
     [i.email_cliente, i.telefone_cliente].filter(Boolean).join(" · ")
   ));
 
-  // Arquivo
-  const detalhesArquivo =
-    i.paginas + (i.paginas === 1 ? " página" : " páginas") +
-    (i.tamanho_arquivo_mb
-      ? " · " + Number(i.tamanho_arquivo_mb).toFixed(1).replace(".", ",") + " MB"
-      : "");
-  tr.appendChild(criarCelula(i.nome_documento, detalhesArquivo));
+  // Arquivos (um bloco para cada arquivo do pedido)
+  const tdArquivo = document.createElement("td");
+  i.arquivos.forEach((a) => {
+    const bloco = document.createElement("div");
+    bloco.append(a.nome_documento);
+
+    const detalhes = descreverArquivo(a);
+    if (detalhes) {
+      const small = document.createElement("small");
+      small.textContent = detalhes;
+      bloco.appendChild(small);
+    }
+
+    tdArquivo.appendChild(bloco);
+  });
+  tr.appendChild(tdArquivo);
 
   // Configuração
   tr.appendChild(criarCelula(
@@ -77,7 +103,10 @@ function criarLinha(i) {
   ));
 
   // Quantidade
-  tr.appendChild(criarCelula(i.copias + (i.copias === 1 ? " cópia" : " cópias")));
+  tr.appendChild(criarCelula(
+    i.copias + (i.copias === 1 ? " cópia" : " cópias"),
+    i.arquivos.length > 1 ? "de cada arquivo" : ""
+  ));
 
   // Status
   const tdStatus = document.createElement("td");

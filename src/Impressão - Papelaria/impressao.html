@@ -54,35 +54,24 @@
             </div>
           </div>
 
-          <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+        <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.odt,.txt" multiple hidden>
 
           <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="file-error">
             <div class="dropzone__empty" id="dropzone-empty">
               <span class="dropzone__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
               </span>
-              <p class="dropzone__title">Solte um arquivo aqui ou selecione no computador</p>
-              <p class="dropzone__hint">PDF de até 20 MB</p>
+              <p class="dropzone__title">Solte arquivos aqui ou selecione no computador</p>
+              <p class="dropzone__hint">PDF, imagens (PNG, JPG), Word e texto · até 20 MB cada · até 10 arquivos</p>
             </div>
 
             <div class="dropzone__loading" id="dropzone-loading" hidden>
               <span class="spinner" aria-hidden="true"></span>
-              <p class="dropzone__hint">Abrindo seu PDF…</p>
-            </div>
-
-            <div class="dropzone__file" id="dropzone-file" hidden>
-              <span class="file-badge" aria-hidden="true">PDF</span>
-              <div class="file-info">
-                <p class="file-info__name" id="file-name"></p>
-                <p class="file-info__meta" id="file-meta"></p>
-              </div>
-              <div class="file-actions">
-                <button type="button" class="link-btn" id="btn-change">Trocar</button>
-                <button type="button" class="link-btn link-btn--muted" id="btn-remove">Remover</button>
-              </div>
+              <p class="dropzone__hint">Abrindo seus arquivos…</p>
             </div>
           </div>
           <p class="form-error" id="file-error" role="alert"></p>
+          <ul class="arquivo-lista" id="file-list"></ul>
         </div>
 
         <div class="step">
@@ -168,6 +157,18 @@
             <div class="range__labels"><span>50%</span><span>150%</span></div>
           </div>
         </div>
+
+        <div class="field field--copias">
+            <div class="field__row">
+              <label for="copies">Cópias de cada arquivo</label>
+            </div>
+            <div class="copias">
+              <button type="button" class="copias__btn" id="copies-minus" aria-label="Diminuir cópias">−</button>
+              <input type="number" class="copias__input" id="copies" min="1" max="99" step="1" value="1" inputmode="numeric">
+              <button type="button" class="copias__btn" id="copies-plus" aria-label="Aumentar cópias">+</button>
+            </div>
+          </div>
+          
 
         <div class="step">
           <div class="step__head">
@@ -279,6 +280,8 @@
             <div><dt>Margens</dt><dd id="sum-margin">10 mm</dd></div>
             <div><dt>Cor</dt><dd id="sum-color">Colorido</dd></div>
             <div><dt>Escala</dt><dd id="sum-scale">100%</dd></div>
+            <div><dt>Cópias</dt><dd id="sum-copies">1</dd></div>
+            <div><dt>Arquivos</dt><dd id="sum-files">—</dd></div>
           </dl>
 
           <button type="button" class="btn-print" id="btn-print">
@@ -298,19 +301,40 @@
     <a href="../Home - Papelaria/home.html">Feito para imprimir</a>
   </footer>
 
-    <dialog class="pedido-dialog" id="pedido-dialog" aria-labelledby="pedido-titulo">
-    <form class="pedido-dialog__form" id="pedido-form" novalidate>
+      <dialog class="pedido-dialog" id="pedido-dialog" aria-labelledby="pedido-titulo">
+    <div class="pedido-dialog__servicos" id="pedido-servicos">
+      <div class="pedido-dialog__head">
+        <span class="pedido-dialog__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+        </span>
+        <div>
+          <h2 class="pedido-dialog__title" id="pedido-titulo">Qual serviço você quer?</h2>
+          <p class="pedido-dialog__text">Escolha um dos serviços da papelaria para continuar.</p>
+        </div>
+      </div>
+
+      <ul class="pedido-dialog__lista" id="pedido-lista-servicos"></ul>
+      <p class="pedido-dialog__erro" id="pedido-servicos-erro" role="alert"></p>
+
+      <div class="pedido-dialog__acoes">
+        <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-servicos-cancelar">Cancelar</button>
+      </div>
+    </div>
+
+    <form class="pedido-dialog__form" id="pedido-form" novalidate hidden>
       <div class="pedido-dialog__head">
         <span class="pedido-dialog__badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </span>
         <div>
-          <h2 class="pedido-dialog__title" id="pedido-titulo">Quem está fazendo o pedido?</h2>
+          <h2 class="pedido-dialog__title">Quem está fazendo o pedido?</h2>
           <p class="pedido-dialog__text">Usamos esses dados para enviar o pedido à papelaria.</p>
         </div>
       </div>
 
-            <div class="pedido-dialog__campos">
+      <p class="pedido-dialog__escolhido" id="pedido-servico-escolhido"></p>
+
+      <div class="pedido-dialog__campos">
         <div class="pedido-dialog__campo">
           <label class="pedido-dialog__label" for="pedido-nome">Seu nome</label>
           <input class="pedido-dialog__input" type="text" id="pedido-nome" placeholder="Digite seu nome" maxlength="40" autocomplete="name" required>
@@ -336,6 +360,7 @@
       <p class="pedido-dialog__erro" id="pedido-erro" role="alert"></p>
 
       <div class="pedido-dialog__acoes">
+        <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-voltar">Voltar</button>
         <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-cancelar">Cancelar</button>
         <button type="submit" class="pedido-dialog__btn" id="pedido-enviar">Enviar pedido</button>
       </div>

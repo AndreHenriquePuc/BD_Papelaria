@@ -8,9 +8,16 @@
     A3:     { label: 'A3',     w: 297, h: 420 },
   };
   const MAX_BYTES = 20 * 1024 * 1024;
+  const MAX_FILES = 10;
   const VPX = 2;
-  const PRINT_DPI = 200;
   const STORAGE_KEY = 'impressao-prefs-v1';
+
+  // Tipos aceitos: extensão -> tipo de arquivo
+  const TIPOS = {
+    pdf: 'pdf',
+    png: 'imagem', jpg: 'imagem', jpeg: 'imagem', webp: 'imagem', gif: 'imagem',
+    doc: 'documento', docx: 'documento', odt: 'documento', txt: 'documento',
+  };
 
   const state = {
     paper: 'A4',
@@ -19,9 +26,14 @@
     scale: 100,
     color: 'color',
     accent: '#1f8a73',
-    file: null,
-    pdf: null,
+    copies: 1,
+    files: [],      // { id, file, tipo, paginas, preview, urlObjeto }
+    selected: null, // id do arquivo mostrado na pré-visualização
+    categoria: null, // serviço escolhido: { id, nome }
   };
+
+  let proximoId = 1;
+  let ocupado = false;
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -31,17 +43,16 @@
     dropzone: $('#dropzone'),
     dzEmpty: $('#dropzone-empty'),
     dzLoading: $('#dropzone-loading'),
-    dzFile: $('#dropzone-file'),
-    fileName: $('#file-name'),
-    fileMeta: $('#file-meta'),
+    fileList: $('#file-list'),
     fileError: $('#file-error'),
-    btnChange: $('#btn-change'),
-    btnRemove: $('#btn-remove'),
 
     margin: $('#margin'),
     marginOut: $('#margin-out'),
     scale: $('#scale'),
     scaleOut: $('#scale-out'),
+    copies: $('#copies'),
+    copiesMinus: $('#copies-minus'),
+    copiesPlus: $('#copies-plus'),
     orientationLabel: $('#orientation-label'),
     swatches: $$('.swatch'),
     customColor: $('#custom-color'),
@@ -60,12 +71,11 @@
     sumMargin: $('#sum-margin'),
     sumColor: $('#sum-color'),
     sumScale: $('#sum-scale'),
+    sumCopies: $('#sum-copies'),
+    sumFiles: $('#sum-files'),
 
     btnPrint: $('#btn-print'),
-    btnPrintLabel: $('#btn-print-label'),
     printAlert: $('#print-alert'),
-    printArea: $('#print-area'),
-    pageStyle: $('#page-style'),
 
     dialog: $('#pedido-dialog'),
     pedidoForm: $('#pedido-form'),
@@ -73,6 +83,12 @@
     pedidoEmail: $('#pedido-email'),
     pedidoTelefone: $('#pedido-telefone'),
     pedidoErro: $('#pedido-erro'),
+    pedidoServicos: $('#pedido-servicos'),
+    listaServicos: $('#pedido-lista-servicos'),
+    servicosErro: $('#pedido-servicos-erro'),
+    btnServicosCancelar: $('#pedido-servicos-cancelar'),
+    servicoEscolhido: $('#pedido-servico-escolhido'),
+    btnVoltar: $('#pedido-voltar'),
     btnCancelar: $('#pedido-cancelar'),
     btnEnviar: $('#pedido-enviar'),
     pedidoSucesso: $('#pedido-sucesso'),
@@ -133,6 +149,7 @@
 
     el.margin.value = state.margin;
     el.scale.value = state.scale;
+    el.copies.value = state.copies;
     setRangeFill(el.margin);
     setRangeFill(el.scale);
 
@@ -151,6 +168,7 @@
   function renderTexts() {
     const orientationText = state.orientation === 'portrait' ? 'Retrato' : 'Paisagem';
     const marginText = state.margin === 0 ? 'Sem margens' : `${state.margin} mm`;
+    const total = state.files.length;
 
     el.orientationLabel.textContent = orientationText;
     el.marginOut.textContent = `${state.margin} mm`;
@@ -161,6 +179,8 @@
     el.sumMargin.textContent = marginText;
     el.sumColor.textContent = state.color === 'color' ? 'Colorido' : 'Preto e branco';
     el.sumScale.textContent = `${state.scale}%`;
+    el.sumCopies.textContent = state.copies;
+    el.sumFiles.textContent = total ? `${total} ${total === 1 ? 'arquivo' : 'arquivos'}` : '—';
   }
 
   function renderPreview() {
@@ -194,96 +214,263 @@
     if (save) savePrefs();
   }
 
-  let loadToken = 0;
+  // ---------- Arquivos ----------
+
+  function setFileError(msg) { el.fileError.textContent = msg || ''; }
 
   function showDropzone(mode) {
     el.dzEmpty.hidden = mode !== 'empty';
     el.dzLoading.hidden = mode !== 'loading';
-    el.dzFile.hidden = mode !== 'file';
-    el.dropzone.classList.toggle('has-file', mode === 'file');
   }
 
-  function setFileError(msg) { el.fileError.textContent = msg || ''; }
+  function extensao(nome) {
+    return (String(nome).split('.').pop() || '').toLowerCase();
+  }
 
-  async function handleFile(file) {
-    setFileError('');
-    el.printAlert.textContent = '';
-    if (!file) return;
+  function tipoDoArquivo(nome) {
+    return TIPOS[extensao(nome)] || null;
+  }
 
-    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-    if (!isPdf) {
-      setFileError('Esse arquivo não é um PDF. Escolha um arquivo .pdf.');
-      return;
-    }
-    if (file.size > MAX_BYTES) {
-      setFileError(`O arquivo tem ${formatBytes(file.size)}. O limite é 20 MB.`);
-      return;
-    }
-    if (!pdfjs) {
-      setFileError('Não foi possível carregar o leitor de PDF. Verifique sua conexão e recarregue a página.');
-      return;
-    }
+  // Imagem simples para tipos que o navegador não consegue mostrar
+  function previaIndisponivel(ext) {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">' +
+      '<rect width="600" height="800" fill="#ffffff"/>' +
+      '<text x="300" y="390" font-family="Arial, sans-serif" font-size="64" font-weight="700" fill="#1f8a73" text-anchor="middle">' +
+      ext.toUpperCase() + '</text>' +
+      '<text x="300" y="450" font-family="Arial, sans-serif" font-size="28" fill="#77736a" text-anchor="middle">Prévia indisponível</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
 
-    const token = ++loadToken;
-    showDropzone('loading');
+  async function lerPdf(file) {
+    const data = new Uint8Array(await file.arrayBuffer());
+    const pdf = await pdfjs.getDocument({ data }).promise;
 
     try {
-      const data = new Uint8Array(await file.arrayBuffer());
-      const pdf = await pdfjs.getDocument({ data }).promise;
-      if (token !== loadToken) { pdf.destroy(); return; }
+      const page = await pdf.getPage(1);
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: Math.min(3, 900 / base.width) });
 
-      if (state.pdf) state.pdf.destroy();
-      state.pdf = pdf;
-      state.file = file;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
 
-      await renderFirstPage(pdf, token);
-      if (token !== loadToken) return;
-
-      el.fileName.textContent = file.name;
-      el.fileName.title = file.name;
-      const pages = pdf.numPages;
-      el.fileMeta.textContent = `${pages} ${pages === 1 ? 'página' : 'páginas'} · ${formatBytes(file.size)}`;
-      showDropzone('file');
-    } catch (err) {
-      if (token !== loadToken) return;
-      console.error(err);
-      const isPassword = err && err.name === 'PasswordException';
-      setFileError(isPassword
-        ? 'Esse PDF é protegido por senha. Remova a proteção e tente de novo.'
-        : 'Não conseguimos abrir esse PDF. Ele pode estar corrompido.');
-      clearFile();
+      return { paginas: pdf.numPages, preview: canvas.toDataURL('image/png') };
+    } finally {
+      pdf.destroy();
     }
   }
 
-  async function renderFirstPage(pdf, token) {
-    const page = await pdf.getPage(1);
-    const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: Math.min(3, 900 / base.width) });
+  async function prepararArquivo(file, tipo) {
+    const id = proximoId++;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
-    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-    if (token !== loadToken) return;
+    if (tipo === 'pdf') {
+      const { paginas, preview } = await lerPdf(file);
+      return { id, file, tipo, paginas, preview, urlObjeto: null };
+    }
 
-    el.docPdf.src = canvas.toDataURL('image/png');
-    el.docPdf.hidden = false;
-    el.docSample.hidden = true;
+    if (tipo === 'imagem') {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        throw err;
+      }
+      return { id, file, tipo, paginas: 1, preview: url, urlObjeto: url };
+    }
+
+    // Documentos (doc, docx, odt, txt): sem prévia e sem contagem de páginas
+    return { id, file, tipo, paginas: null, preview: previaIndisponivel(extensao(file.name)), urlObjeto: null };
   }
 
-  function clearFile() {
-    loadToken++;
-    if (state.pdf) state.pdf.destroy();
-    state.pdf = null;
-    state.file = null;
-    el.docPdf.removeAttribute('src');
-    el.docPdf.hidden = true;
-    el.docSample.hidden = false;
+  async function adicionarArquivos(lista) {
+    if (ocupado) return;
+
+    setFileError('');
+    el.printAlert.textContent = '';
+
+    const arquivos = Array.from(lista || []);
+    if (arquivos.length === 0) return;
+
+    ocupado = true;
+    showDropzone('loading');
+    const erros = [];
+
+    for (const file of arquivos) {
+      if (state.files.length >= MAX_FILES) {
+        erros.push(`O limite é de ${MAX_FILES} arquivos por pedido.`);
+        break;
+      }
+
+      const tipo = tipoDoArquivo(file.name);
+      if (!tipo) {
+        erros.push(`${file.name}: tipo de arquivo não aceito.`);
+        continue;
+      }
+      if (file.size === 0) {
+        erros.push(`${file.name}: o arquivo está vazio.`);
+        continue;
+      }
+      if (file.size > MAX_BYTES) {
+        erros.push(`${file.name}: tem ${formatBytes(file.size)} e o limite é 20 MB.`);
+        continue;
+      }
+      if (state.files.some((f) => f.file.name === file.name && f.file.size === file.size)) {
+        erros.push(`${file.name}: já foi adicionado.`);
+        continue;
+      }
+      if (tipo === 'pdf' && !pdfjs) {
+        erros.push(`${file.name}: o leitor de PDF não carregou. Recarregue a página.`);
+        continue;
+      }
+
+      try {
+        state.files.push(await prepararArquivo(file, tipo));
+      } catch (err) {
+        console.error(err);
+        const protegido = err && err.name === 'PasswordException';
+        erros.push(`${file.name}: ` + (protegido
+          ? 'o PDF é protegido por senha.'
+          : 'não foi possível abrir o arquivo.'));
+      }
+    }
+
+    if (!state.selected && state.files.length > 0) state.selected = state.files[0].id;
+
+    ocupado = false;
     showDropzone('empty');
+    renderFiles();
+    mostrarPreview();
+    renderTexts();
+    setFileError(erros.join(' '));
   }
+
+  function descreverArquivo(f) {
+    const partes = [];
+    if (f.paginas) {
+      partes.push(`${f.paginas} ${f.paginas === 1 ? 'página' : 'páginas'}`);
+    } else {
+      partes.push('nº de páginas não informado');
+    }
+    partes.push(formatBytes(f.file.size));
+    return partes.join(' · ');
+  }
+
+  function selecionarArquivo(id) {
+    state.selected = id;
+    renderFiles();
+    mostrarPreview();
+  }
+
+  function renderFiles() {
+    el.fileList.innerHTML = '';
+
+    state.files.forEach((f) => {
+      const li = document.createElement('li');
+      li.className = 'arquivo-item' + (f.id === state.selected ? ' is-selected' : '');
+      li.tabIndex = 0;
+
+      const tipo = document.createElement('span');
+      tipo.className = 'arquivo-item__tipo';
+      tipo.textContent = extensao(f.file.name).toUpperCase().slice(0, 4);
+
+      const info = document.createElement('div');
+      info.className = 'arquivo-item__info';
+
+      const nome = document.createElement('p');
+      nome.className = 'arquivo-item__nome';
+      nome.textContent = f.file.name;
+      nome.title = f.file.name;
+
+      const meta = document.createElement('p');
+      meta.className = 'arquivo-item__meta';
+      meta.textContent = descreverArquivo(f);
+
+      info.append(nome, meta);
+
+      const remover = document.createElement('button');
+      remover.type = 'button';
+      remover.className = 'arquivo-item__remover';
+      remover.setAttribute('aria-label', 'Remover ' + f.file.name);
+      remover.textContent = '×';
+      remover.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removerArquivo(f.id);
+      });
+
+      li.addEventListener('click', () => selecionarArquivo(f.id));
+      li.addEventListener('keydown', (e) => {
+        if (e.target !== li) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selecionarArquivo(f.id);
+        }
+      });
+
+      li.append(tipo, info, remover);
+      el.fileList.appendChild(li);
+    });
+  }
+
+  function mostrarPreview() {
+    const f = state.files.find((x) => x.id === state.selected);
+
+    if (f) {
+      el.docPdf.src = f.preview;
+      el.docPdf.alt = 'Prévia de ' + f.file.name;
+      el.docPdf.hidden = false;
+      el.docSample.hidden = true;
+    } else {
+      el.docPdf.removeAttribute('src');
+      el.docPdf.hidden = true;
+      el.docSample.hidden = false;
+    }
+  }
+
+  function removerArquivo(id) {
+    const f = state.files.find((x) => x.id === id);
+    if (f && f.urlObjeto) URL.revokeObjectURL(f.urlObjeto);
+
+    state.files = state.files.filter((x) => x.id !== id);
+    if (state.selected === id) {
+      state.selected = state.files.length ? state.files[0].id : null;
+    }
+
+    setFileError('');
+    renderFiles();
+    mostrarPreview();
+    renderTexts();
+  }
+
+  function limparArquivos() {
+    state.files.forEach((f) => {
+      if (f.urlObjeto) URL.revokeObjectURL(f.urlObjeto);
+    });
+    state.files = [];
+    state.selected = null;
+    state.copies = 1;
+
+    setFileError('');
+    renderFiles();
+    mostrarPreview();
+    update({ save: false });
+  }
+
+  function definirCopias(valor) {
+    const n = Math.round(Number(valor));
+    state.copies = Number.isFinite(n) ? clamp(n, 1, 99) : 1;
+    update({ save: false });
+  }
+
+  // ---------- Pedido ----------
 
   // Envia o pedido ao servidor e devolve o número do pedido
-   async function registrarImpressao(nome, email, telefone) {
+  async function registrarImpressao(nome, email, telefone) {
     const resposta = await fetch('/api/impressoes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -291,10 +478,13 @@
         nome_cliente: nome,
         email_cliente: email,
         telefone_cliente: telefone,
-        nome_documento: state.file.name,
-        paginas: state.pdf.numPages,
-        tamanho_arquivo_mb: Number((state.file.size / (1024 * 1024)).toFixed(2)),
-        copias: 1,
+        id_categoria: state.categoria.id,
+        arquivos: state.files.map((f) => ({
+          nome_documento: f.file.name,
+          paginas: f.paginas,
+          tamanho_arquivo_mb: Number((f.file.size / (1024 * 1024)).toFixed(2))
+        })),
+        copias: state.copies,
         tamanho_papel: PAPERS[state.paper].label,
         orientacao: state.orientation === 'portrait' ? 'Retrato' : 'Paisagem',
         colorida: state.color === 'color',
@@ -311,28 +501,82 @@
     return dados.cod_pedido;
   }
 
-  // Clique em "Imprimir agora": abre a tela de nome e e-mail
+    // Mostra uma das telas do diálogo: 'servicos', 'dados' ou 'sucesso'
+  function mostrarVista(vista) {
+    el.pedidoServicos.hidden = vista !== 'servicos';
+    el.pedidoForm.hidden = vista !== 'dados';
+    el.pedidoSucesso.hidden = vista !== 'sucesso';
+  }
+
+  // Busca no servidor os serviços que a papelaria oferece
+  async function carregarServicos() {
+    el.servicosErro.textContent = '';
+    el.listaServicos.innerHTML = '';
+
+    try {
+      const resposta = await fetch('/api/servicos');
+      if (!resposta.ok) throw new Error('status ' + resposta.status);
+      const servicos = await resposta.json();
+
+      if (servicos.length === 0) {
+        el.servicosErro.textContent = 'Nenhum serviço disponível no momento.';
+        return;
+      }
+
+      servicos.forEach((s) => {
+        const li = document.createElement('li');
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'pedido-dialog__servico';
+        botao.textContent = s.nome_categoria;
+        if (s.descricao) botao.title = s.descricao;
+        botao.addEventListener('click', () => escolherServico(s));
+        li.appendChild(botao);
+        el.listaServicos.appendChild(li);
+      });
+    } catch (err) {
+      console.error('Erro ao buscar os serviços:', err);
+      el.servicosErro.textContent = 'Não foi possível carregar os serviços. Tente novamente.';
+    }
+  }
+
+  function escolherServico(servico) {
+    state.categoria = { id: servico.id_categoria, nome: servico.nome_categoria };
+    el.servicoEscolhido.textContent = 'Serviço: ' + servico.nome_categoria;
+    el.pedidoErro.textContent = '';
+    mostrarVista('dados');
+    el.pedidoNome.focus();
+  }
+
+  // Clique em "Imprimir agora": abre a escolha do serviço
   function abrirPedido() {
     el.printAlert.textContent = '';
+    if (ocupado) return;
 
-    if (!state.pdf) {
-      el.printAlert.textContent = 'Selecione um PDF antes de imprimir.';
+    if (state.files.length === 0) {
+      el.printAlert.textContent = 'Selecione pelo menos um arquivo antes de imprimir.';
       el.dropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.dropzone.focus({ preventScroll: true });
       return;
     }
 
+    state.categoria = null;
     el.pedidoErro.textContent = '';
-    el.pedidoForm.hidden = false;
-    el.pedidoSucesso.hidden = true;
+    mostrarVista('servicos');
     el.dialog.showModal();
-    el.pedidoNome.focus();
+    carregarServicos();
   }
 
-  // Envio do formulário de nome e e-mail
+  // Envio do formulário de nome, e-mail e telefone
+    // Envio do formulário de nome, e-mail e telefone
   async function enviarPedido(e) {
     e.preventDefault();
     el.pedidoErro.textContent = '';
+
+    if (!state.categoria) {
+      mostrarVista('servicos');
+      return;
+    }
 
     const nome = el.pedidoNome.value.trim();
     const email = el.pedidoEmail.value.trim();
@@ -360,10 +604,14 @@
     try {
       const codPedido = await registrarImpressao(nome, email, telefone);
 
+      const qtd = state.files.length;
+      const copias = state.copies;
       el.pedidoSucessoTexto.textContent =
-        `Seu pedido #${codPedido} foi enviado à papelaria. Guarde esse número para acompanhar a sua impressão.`;
-      el.pedidoForm.hidden = true;
-      el.pedidoSucesso.hidden = false;
+        `Seu pedido de ${state.categoria.nome} (#${codPedido}) foi enviado à papelaria: ` +
+        `${qtd} ${qtd === 1 ? 'arquivo' : 'arquivos'}, ` +
+        `${copias} ${copias === 1 ? 'cópia' : 'cópias'} de cada. ` +
+        'Guarde esse número para acompanhar a sua impressão.';
+      mostrarVista('sucesso');
       el.btnFechar.focus();
     } catch (err) {
       console.error('Erro ao enviar o pedido:', err);
@@ -373,74 +621,6 @@
       el.btnEnviar.textContent = 'Enviar pedido';
     }
   }
-
-  // Impressão pelo navegador (não é mais chamada ao clicar em "Imprimir agora").
-  // Para voltar a abrir a janela de impressão do navegador, chame imprimirNoNavegador().
-  async function imprimirNoNavegador() {
-    if (!state.pdf) return;
-
-    const pdf = state.pdf;
-    const { w, h } = getDims();
-    const m = state.margin;
-    const boxW = w - 2 * m;
-    const boxH = h - 2 * m - 0.5;
-    const s = state.scale / 100;
-    const targetPx = (boxW / 25.4) * PRINT_DPI * Math.max(1, s);
-
-    el.btnPrint.disabled = true;
-    el.btnPrintLabel.textContent = 'Preparando…';
-
-    try {
-      el.pageStyle.textContent = `@page { size: ${w}mm ${h}mm; margin: ${m}mm; }`;
-      el.printArea.innerHTML = '';
-      el.printArea.classList.toggle('is-gray', state.color === 'gray');
-
-      const imgs = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        el.btnPrintLabel.textContent = `Preparando ${i}/${pdf.numPages}…`;
-
-        const page = await pdf.getPage(i);
-        const base = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: Math.min(4, targetPx / base.width) });
-
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport }).promise;
-
-        const box = document.createElement('div');
-        box.className = 'print-page';
-        box.style.width = `${boxW}mm`;
-        box.style.height = `${boxH}mm`;
-
-        const img = new Image();
-        img.alt = '';
-        img.src = canvas.toDataURL('image/jpeg', 0.92);
-        img.style.transform = `scale(${s})`;
-
-        box.appendChild(img);
-        el.printArea.appendChild(box);
-        imgs.push(img);
-        page.cleanup();
-      }
-
-      await Promise.all(imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
-      window.print();
-    } catch (err) {
-      console.error(err);
-      el.printAlert.textContent = 'Algo deu errado ao preparar a impressão. Tente novamente.';
-    } finally {
-      el.btnPrint.disabled = false;
-      el.btnPrintLabel.textContent = 'Imprimir agora';
-    }
-  }
-
-  window.addEventListener('afterprint', () => {
-    el.printArea.innerHTML = '';
-  });
 
   function bindEvents() {
     ['paper', 'orientation', 'color'].forEach((name) => {
@@ -463,6 +643,10 @@
       update();
     });
 
+    el.copiesMinus.addEventListener('click', () => definirCopias(state.copies - 1));
+    el.copiesPlus.addEventListener('click', () => definirCopias(state.copies + 1));
+    el.copies.addEventListener('change', () => definirCopias(el.copies.value));
+
     el.swatches.forEach((sw) => {
       sw.addEventListener('click', () => {
         state.accent = sw.dataset.color;
@@ -475,28 +659,18 @@
     });
 
     el.dropzone.addEventListener('click', () => {
-      if (!state.file) el.fileInput.click();
+      if (!ocupado) el.fileInput.click();
     });
     el.dropzone.addEventListener('keydown', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target === el.dropzone) {
         e.preventDefault();
-        el.fileInput.click();
+        if (!ocupado) el.fileInput.click();
       }
     });
     el.fileInput.addEventListener('change', () => {
-      const file = el.fileInput.files && el.fileInput.files[0];
+      const lista = Array.from(el.fileInput.files || []);
       el.fileInput.value = '';
-      handleFile(file);
-    });
-
-    el.btnChange.addEventListener('click', (e) => {
-      e.stopPropagation();
-      el.fileInput.click();
-    });
-    el.btnRemove.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setFileError('');
-      clearFile();
+      adicionarArquivos(lista);
     });
 
     ['dragenter', 'dragover'].forEach((type) => {
@@ -513,13 +687,13 @@
     });
     el.dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
-      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      handleFile(file);
+      adicionarArquivos(e.dataTransfer && e.dataTransfer.files);
     });
 
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => e.preventDefault());
 
+    // Máscara do telefone: (31) 99999-9999
     el.pedidoTelefone.addEventListener('input', () => {
       const d = el.pedidoTelefone.value.replace(/\D/g, '').slice(0, 11);
       let t = d;
@@ -533,15 +707,17 @@
     el.btnPrint.addEventListener('click', abrirPedido);
     el.pedidoForm.addEventListener('submit', enviarPedido);
     el.btnCancelar.addEventListener('click', () => el.dialog.close());
+    el.btnServicosCancelar.addEventListener('click', () => el.dialog.close());
+    el.btnVoltar.addEventListener('click', () => mostrarVista('servicos'));
     el.btnFechar.addEventListener('click', () => el.dialog.close());
 
-    // Depois de um pedido enviado, limpa o arquivo para não enviar o mesmo pedido duas vezes
+    // Depois de um pedido enviado, limpa os arquivos para não enviar o mesmo pedido duas vezes
     el.dialog.addEventListener('close', () => {
       if (!el.pedidoSucesso.hidden) {
         el.pedidoNome.value = '';
         el.pedidoEmail.value = '';
         el.pedidoTelefone.value = '';
-        clearFile();
+        limparArquivos();
       }
     });
 
@@ -555,4 +731,6 @@
   loadPrefs();
   bindEvents();
   update({ save: false });
+  renderFiles();
+  mostrarPreview();
 })();

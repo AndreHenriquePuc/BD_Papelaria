@@ -24,11 +24,9 @@ app.get('/', (req, res) => {
   res.redirect('/' + encodeURIComponent('Home - Papelaria') + '/home.html');
 });
 
-// Serviços do Catalogo_Servico usados nas impressões
-const SERVICO_PB = 1;
-const SERVICO_COLORIDO = 2;
+const MAX_ARQUIVOS = 10;
 
-// ---- Detalhes do pedido (e-mail, páginas, papel...) ----
+// ---- Detalhes do pedido (e-mail, arquivos, papel...) ----
 // Ficam em src/dados/detalhes.json, ligados ao número do pedido
 const ARQUIVO_DETALHES = path.join(__dirname, 'dados', 'detalhes.json');
 let fila = Promise.resolve();
@@ -76,20 +74,73 @@ app.post('/api/login', (req, res) => {
   res.json({ token: criarSessao({ Id_Funcionario: null, usuario }) });
 });
 
-// Registrar impressão
+// Serviços (categorias) que a papelaria oferece
+app.get('/api/servicos', async (req, res) => {
+  try {
+    const [linhas] = await db.query(
+      `SELECT c.id_categoria, c.nome_categoria, c.descricao
+         FROM Categoria_Servico c
+        WHERE EXISTS (SELECT 1 FROM Classifica cl
+                       WHERE cl.fk_Categoria_Servico_id_categoria = c.id_categoria)
+        ORDER BY c.id_categoria`
+    );
+    res.json(linhas);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ erro: 'Erro ao buscar os serviços' });
+  }
+});
+
+// Registrar impressão (um pedido pode ter vários arquivos)
 app.post('/api/impressoes', async (req, res) => {
   const {
-    nome_cliente, email_cliente, telefone_cliente, nome_documento, paginas,
-    tamanho_arquivo_mb, copias, tamanho_papel, orientacao, colorida,
-    margem_mm, escala, valor_total
+    nome_cliente, email_cliente, telefone_cliente, id_categoria, arquivos, copias,
+    tamanho_papel, orientacao, colorida, margem_mm, escala, valor_total
   } = req.body;
 
   const nome = String(nome_cliente || '').trim().slice(0, 100);
   const telefone = formatarTelefone(telefone_cliente);
+  const idCategoria = parseInt(id_categoria, 10);
 
-  if (!nome_documento || !paginas || !nome || !telefone) {
+  const listaArquivos = (Array.isArray(arquivos) ? arquivos : [])
+    .slice(0, MAX_ARQUIVOS)
+    .filter((a) => a && a.nome_documento)
+    .map((a) => ({
+      nome_documento: String(a.nome_documento).slice(0, 255),
+      paginas: a.paginas ? Number(a.paginas) : null,
+      tamanho_arquivo_mb: a.tamanho_arquivo_mb ? Number(a.tamanho_arquivo_mb) : null
+    }));
+
+  if (listaArquivos.length === 0 || !nome || !telefone || !idCategoria) {
     return res.status(400).json({ erro: 'Dados incompletos' });
   }
+
+  // Serviço do catálogo que corresponde à categoria escolhida e à cor
+  let servico;
+  try {
+    const [servicos] = await db.query(
+      `SELECT s.Id_Servico, s.nome
+         FROM Catalogo_Servico s
+         JOIN Classifica cl ON cl.fk_Catalogo_Servico_Id_Servico = s.Id_Servico
+        WHERE cl.fk_Categoria_Servico_id_categoria = ?
+        ORDER BY s.Id_Servico`,
+      [idCategoria]
+    );
+    const ehColorido = (s) => /color/i.test(s.nome);
+    servico = servicos.find((s) => ehColorido(s) === Boolean(colorida)) || servicos[0];
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ erro: 'Erro ao buscar o serviço' });
+  }
+
+  if (!servico) {
+    return res.status(400).json({ erro: 'Serviço inválido' });
+  }
+
+  const quantidade = Math.min(99, Math.max(1, parseInt(copias, 10) || 1));
+
+  // A descrição do pedido guarda apenas os nomes dos arquivos
+  const descricao = listaArquivos.map((a) => a.nome_documento).join(', ').slice(0, 255);
 
   const conexao = await db.getConnection();
   let codPedido;
@@ -132,32 +183,29 @@ app.post('/api/impressoes', async (req, res) => {
     );
     codPedido = Number(linhasPedido[0].proximo);
 
-    // A descrição do pedido guarda apenas o nome do arquivo (.pdf, .png...)
     await conexao.query(
       `INSERT INTO Pedido
          (cod_pedido, data_hora, status_pagamento, valor_total, descricao,
           fk_Papelaria_CNPJ, fk_Cliente_cod_cliente)
        VALUES (?, NOW(), 'recebido', ?, ?, ?, ?)`,
-      [
-        codPedido,
-        valor_total || 0,
-        String(nome_documento).slice(0, 255),
-        process.env.PAPELARIA_CNPJ,
-        codCliente
-      ]
+      [codPedido, valor_total || 0, descricao, process.env.PAPELARIA_CNPJ, codCliente]
     );
 
+    // Uma linha de Item_Pedido para cada arquivo, ligada ao serviço escolhido
     const [linhasItem] = await conexao.query(
       'SELECT COALESCE(MAX(cod_item), 0) + 1 AS proximo FROM Item_Pedido FOR UPDATE'
     );
-    const codItem = Number(linhasItem[0].proximo);
+    let codItem = Number(linhasItem[0].proximo);
 
-    await conexao.query(
-      `INSERT INTO Item_Pedido
-         (cod_item, quantidade, preco_unitario, fk_Pedido_cod_pedido, fk_Catalogo_Servico_Id_Servico)
-       VALUES (?, ?, ?, ?, ?)`,
-      [codItem, copias || 1, 0, codPedido, colorida ? SERVICO_COLORIDO : SERVICO_PB]
-    );
+    for (let i = 0; i < listaArquivos.length; i++) {
+      await conexao.query(
+        `INSERT INTO Item_Pedido
+           (cod_item, quantidade, preco_unitario, fk_Pedido_cod_pedido, fk_Catalogo_Servico_Id_Servico)
+         VALUES (?, ?, ?, ?, ?)`,
+        [codItem, quantidade, 0, codPedido, servico.Id_Servico]
+      );
+      codItem++;
+    }
 
     await conexao.commit();
   } catch (err) {
@@ -173,8 +221,7 @@ app.post('/api/impressoes', async (req, res) => {
     await salvarDetalhes(codPedido, {
       nome_cliente: nome,
       email_cliente: String(email_cliente || '').slice(0, 100),
-      paginas: Number(paginas),
-      tamanho_arquivo_mb: tamanho_arquivo_mb ? Number(tamanho_arquivo_mb) : null,
+      arquivos: listaArquivos,
       tamanho_papel: String(tamanho_papel || 'A4').slice(0, 20),
       orientacao: String(orientacao || 'Retrato').slice(0, 20),
       margem_mm: margem_mm ?? 10,
@@ -187,22 +234,32 @@ app.post('/api/impressoes', async (req, res) => {
   res.status(201).json({ cod_pedido: codPedido });
 });
 
-// Histórico (somente admin)
+// Histórico (somente admin): um registro por pedido
 app.get('/api/impressoes', verificarAdmin, async (req, res) => {
   try {
     const [linhas] = await db.query(
       `SELECT p.cod_pedido, p.data_hora, p.status_pagamento, p.descricao,
-              ip.quantidade, ip.fk_Catalogo_Servico_Id_Servico,
+              (SELECT MAX(ip.quantidade) FROM Item_Pedido ip
+                WHERE ip.fk_Pedido_cod_pedido = p.cod_pedido) AS quantidade,
+              (SELECT s.nome FROM Item_Pedido ip
+                 JOIN Catalogo_Servico s ON s.Id_Servico = ip.fk_Catalogo_Servico_Id_Servico
+                WHERE ip.fk_Pedido_cod_pedido = p.cod_pedido
+                ORDER BY ip.cod_item LIMIT 1) AS servico_nome,
+              (SELECT cs.nome_categoria FROM Item_Pedido ip
+                 JOIN Classifica cl ON cl.fk_Catalogo_Servico_Id_Servico = ip.fk_Catalogo_Servico_Id_Servico
+                 JOIN Categoria_Servico cs ON cs.id_categoria = cl.fk_Categoria_Servico_id_categoria
+                WHERE ip.fk_Pedido_cod_pedido = p.cod_pedido
+                ORDER BY ip.cod_item LIMIT 1) AS categoria,
               c.nome AS cliente_nome,
               (SELECT GROUP_CONCAT(t.Telefone SEPARATOR ', ')
                  FROM Telefone t
                 WHERE t.fk_Cliente_cod_cliente = p.fk_Cliente_cod_cliente) AS telefones
-       FROM Pedido p
-       JOIN Item_Pedido ip ON ip.fk_Pedido_cod_pedido = p.cod_pedido
-       LEFT JOIN Cliente c ON c.cod_cliente = p.fk_Cliente_cod_cliente
-       WHERE ip.fk_Catalogo_Servico_Id_Servico IN (?, ?)
-       ORDER BY p.data_hora DESC`,
-      [SERVICO_PB, SERVICO_COLORIDO]
+         FROM Pedido p
+         LEFT JOIN Cliente c ON c.cod_cliente = p.fk_Cliente_cod_cliente
+        WHERE EXISTS (SELECT 1 FROM Item_Pedido ip
+                        JOIN Classifica cl ON cl.fk_Catalogo_Servico_Id_Servico = ip.fk_Catalogo_Servico_Id_Servico
+                       WHERE ip.fk_Pedido_cod_pedido = p.cod_pedido)
+        ORDER BY p.data_hora DESC`
     );
 
     const detalhes = await lerDetalhes().catch((err) => {
@@ -213,20 +270,32 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
     const impressoes = linhas.map((l) => {
       const info = detalhes[l.cod_pedido] || {};
 
+      // Pedidos antigos (um arquivo só) não têm a lista "arquivos"
+      const arquivos = Array.isArray(info.arquivos) && info.arquivos.length
+        ? info.arquivos
+        : [{
+            nome_documento: l.descricao,
+            paginas: info.paginas,
+            tamanho_arquivo_mb: info.tamanho_arquivo_mb
+          }];
+
       return {
         cod_pedido: l.cod_pedido,
         data_hora: l.data_hora,
         status: l.status_pagamento,
+        categoria: l.categoria || null,
         nome_cliente: info.nome_cliente || l.cliente_nome || null,
         email_cliente: info.email_cliente || null,
         telefone_cliente: l.telefones || null,
-        nome_documento: l.descricao,
-        paginas: info.paginas || 0,
-        tamanho_arquivo_mb: info.tamanho_arquivo_mb || null,
+        arquivos: arquivos.map((a) => ({
+          nome_documento: a.nome_documento,
+          paginas: a.paginas || null,
+          tamanho_arquivo_mb: a.tamanho_arquivo_mb || null
+        })),
         copias: l.quantidade,
         tamanho_papel: info.tamanho_papel || 'A4',
         orientacao: info.orientacao || 'Retrato',
-        colorida: l.fk_Catalogo_Servico_Id_Servico === SERVICO_COLORIDO,
+        colorida: /color/i.test(l.servico_nome || ''),
         margem_mm: info.margem_mm ?? 10,
         escala: info.escala || 100
       };

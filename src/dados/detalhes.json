@@ -19,6 +19,51 @@
     "margem_mm": 4,
     "escala": 95
   },
+  "3": {
+    "nome_cliente": "Andre Dias",
+    "email_cliente": "andrehbdias@gmail.com",
+    "paginas": 3,
+    "tamanho_arquivo_mb": 0.14,
+    "tamanho_papel": "A4",
+    "orientacao": "Retrato",
+    "margem_mm": 2,
+    "escala": 105
+  },
+  "4": {
+    "nome_cliente": "Andre Dias",
+    "email_cliente": "andrehbdias@gmail.com",
+    "arquivos": [
+      {
+        "nome_documento": "perfeitão.png",
+        "paginas": 1,
+        "tamanho_arquivo_mb": 0.21
+      },
+      {
+        "nome_documento": "Análise de Indicadores para Promover Melhorias.pptx (1).pdf",
+        "paginas": 13,
+        "tamanho_arquivo_mb": 0.88
+      }
+    ],
+    "tamanho_papel": "A3",
+    "orientacao": "Paisagem",
+    "margem_mm": 10,
+    "escala": 110
+  },
+  "5": {
+    "nome_cliente": "Andre Dias",
+    "email_cliente": "andrehbdias@gmail.com",
+    "arquivos": [
+      {
+        "nome_documento": "perfeitão.png",
+        "paginas": 1,
+        "tamanho_arquivo_mb": 0.21
+      }
+    ],
+    "tamanho_papel": "A4",
+    "orientacao": "Paisagem",
+    "margem_mm": 0,
+    "escala": 100
+  },
   "6": {
     "nome_cliente": "garilei",
     "email_cliente": "garieli@gmail.com",
