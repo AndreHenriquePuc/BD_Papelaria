@@ -13,7 +13,8 @@ const vazio = document.getElementById("vazio");
 const PAGINA_LOGIN = "../Admin  - Papelaria/admin.html";
 
 const NOMES_STATUS = {
-  recebido: "Recebido",
+  pendente: "Pendente",
+  recebido: "Confirmado",
   producao: "Em produção",
   concluido: "Concluído"
 };
@@ -79,11 +80,16 @@ function criarLinha(i) {
     [i.email_cliente, i.telefone_cliente].filter(Boolean).join(" · ")
   ));
 
-  // Arquivos (um bloco para cada arquivo do pedido)
+  // Arquivos com download
   const tdArquivo = document.createElement("td");
-  i.arquivos.forEach((a) => {
+  i.arquivos.forEach((a, indice) => {
     const bloco = document.createElement("div");
-    bloco.append(a.nome_documento);
+    const link = document.createElement("a");
+    link.href = `/api/impressoes/${i.cod_pedido}/arquivo/${indice}`;
+    link.textContent = a.nome_documento;
+    link.download = "";
+    link.setAttribute("download", a.nome_documento);
+    bloco.appendChild(link);
 
     const detalhes = descreverArquivo(a);
     if (detalhes) {
@@ -91,8 +97,30 @@ function criarLinha(i) {
       small.textContent = detalhes;
       bloco.appendChild(small);
     }
-
     tdArquivo.appendChild(bloco);
+
+    const downloadLink = link;
+    downloadLink.addEventListener("click", async (event) => {
+      event.preventEventDefault?.();
+      event.preventDefault();
+      try {
+        const resposta = await fetch(downloadLink.href, {
+          headers: { Authorization: "Bearer " + token }
+        });
+        if (!resposta.ok) throw new Error("Não foi possível baixar o arquivo");
+        const blob = await resposta.blob();
+        const url = URL.createObjectURL(blob);
+        const temp = document.createElement("a");
+        temp.href = url;
+        temp.download = a.nome_documento;
+        document.body.appendChild(temp);
+        temp.click();
+        temp.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
   });
   tr.appendChild(tdArquivo);
 
@@ -106,23 +134,65 @@ function criarLinha(i) {
   tr.appendChild(criarCelula(
     i.copias + (i.copias === 1 ? " cópia" : " cópias"),
     i.arquivos.length > 1 ? "de cada arquivo" : ""
-  ));
+ ));
 
-  // Status
+  // Valor destacado
+  const tdValor = document.createElement("td");
+  tdValor.className = "valor-pedido";
+  tdValor.textContent = Number(i.valor_total || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+  tr.appendChild(tdValor);
+
+  // Status do pagamento com caixa de confirmação simples
   const tdStatus = document.createElement("td");
-  const span = document.createElement("span");
-  span.className = "status " + i.status;
-  span.textContent = NOMES_STATUS[i.status] || i.status;
-  tdStatus.appendChild(span);
-  tr.appendChild(tdStatus);
+  const controle = document.createElement("label");
+  controle.className = "pagamento-controle";
 
-  // Detalhes
-  const tdLink = document.createElement("td");
-  const link = document.createElement("a");
-  link.href = "#";
-  link.textContent = "Ver detalhes";
-  tdLink.appendChild(link);
-  tr.appendChild(tdLink);
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = i.status === "recebido";
+  checkbox.setAttribute("aria-label", `Confirmar pagamento do pedido ${i.cod_pedido}`);
+
+  const textoStatus = document.createElement("span");
+  textoStatus.className = "pagamento-texto " + (checkbox.checked ? "confirmado" : "pendente");
+  textoStatus.textContent = checkbox.checked ? "Confirmado" : "Pendente";
+
+  checkbox.addEventListener("change", async () => {
+    checkbox.disabled = true;
+    controle.classList.add("carregando");
+    try {
+      const resposta = await fetch(`/api/impressoes/${i.cod_pedido}/pagamento`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token
+        },
+        body: JSON.stringify({ confirmado: checkbox.checked })
+      });
+      if (!resposta.ok) throw new Error("Não foi possível atualizar o pagamento");
+
+      const dados = await resposta.json();
+      const confirmado = dados.status === "recebido";
+      tr.dataset.status = dados.status;
+      textoStatus.className = "pagamento-texto " + (confirmado ? "confirmado" : "pendente");
+      textoStatus.textContent = confirmado ? "Confirmado" : "Pendente";
+    } catch (err) {
+      checkbox.checked = !checkbox.checked;
+      textoStatus.className = "pagamento-texto " + (checkbox.checked ? "confirmado" : "pendente");
+      textoStatus.textContent = checkbox.checked ? "Confirmado" : "Pendente";
+      alert(err.message);
+    } finally {
+      checkbox.disabled = false;
+      controle.classList.remove("carregando");
+    }
+  });
+
+  controle.appendChild(checkbox);
+  controle.appendChild(textoStatus);
+  tdStatus.appendChild(controle);
+  tr.appendChild(tdStatus);
 
   return tr;
 }

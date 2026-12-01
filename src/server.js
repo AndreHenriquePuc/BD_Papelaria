@@ -6,7 +6,7 @@ const db = require('./db/conexao');
 const { conferirSenha, criarSessao, verificarAdmin } = require('./seguranca');
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '300mb' }));
 
 // Atenção: o nome da pasta Admin tem DOIS espaços antes do hífen
 const paginas = [
@@ -29,6 +29,7 @@ const MAX_ARQUIVOS = 10;
 // ---- Detalhes do pedido (e-mail, arquivos, papel...) ----
 // Ficam em src/dados/detalhes.json, ligados ao número do pedido
 const ARQUIVO_DETALHES = path.join(__dirname, 'dados', 'detalhes.json');
+const ARQUIVOS_PEDIDOS = path.join(__dirname, 'dados', 'arquivos');
 let fila = Promise.resolve();
 
 async function lerDetalhes() {
@@ -118,7 +119,8 @@ app.post('/api/impressoes', async (req, res) => {
     .map((a) => ({
       nome_documento: String(a.nome_documento).slice(0, 255),
       paginas: a.paginas ? Number(a.paginas) : null,
-      tamanho_arquivo_mb: a.tamanho_arquivo_mb ? Number(a.tamanho_arquivo_mb) : null
+      tamanho_arquivo_mb: a.tamanho_arquivo_mb ? Number(a.tamanho_arquivo_mb) : null,
+      conteudo_base64: typeof a.conteudo_base64 === 'string' ? a.conteudo_base64 : ''
     }));
 
   if (listaArquivos.length === 0 || !nome || !telefone || !idCategoria) {
@@ -155,6 +157,12 @@ app.post('/api/impressoes', async (req, res) => {
   }
 
   const quantidade = Math.min(99, Math.max(1, parseInt(copias, 10) || 1));
+  const precoUnitario = Boolean(colorida) ? 2.00 : 0.50;
+
+  const totalPaginas = listaArquivos.reduce((total, arquivo) => {
+    return total + Math.max(1, Number(arquivo.paginas) || 1);
+  }, 0);
+  const valorCalculado = Number((totalPaginas * quantidade * precoUnitario).toFixed(2));
 
   // A descrição do pedido guarda apenas os nomes dos arquivos
   const descricao = listaArquivos.map((a) => a.nome_documento).join(', ').slice(0, 255);
@@ -212,8 +220,8 @@ app.post('/api/impressoes', async (req, res) => {
       `INSERT INTO Pedido
          (cod_pedido, data_hora, status_pagamento, valor_total, descricao,
           fk_Papelaria_CNPJ, fk_Cliente_cod_cliente)
-       VALUES (?, NOW(), 'recebido', ?, ?, ?, ?)`,
-      [codPedido, valor_total || 0, descricao, process.env.PAPELARIA_CNPJ, codCliente]
+       VALUES (?, NOW(), 'pendente', ?, ?, ?, ?)`,
+      [codPedido, valorCalculado, descricao, process.env.PAPELARIA_CNPJ, codCliente]
     );
 
     // Uma linha de Item_Pedido para cada arquivo, ligada ao serviço escolhido
@@ -227,7 +235,7 @@ app.post('/api/impressoes', async (req, res) => {
         `INSERT INTO Item_Pedido
            (cod_item, quantidade, preco_unitario, fk_Pedido_cod_pedido, fk_Catalogo_Servico_Id_Servico)
          VALUES (?, ?, ?, ?, ?)`,
-        [codItem, quantidade, 0, codPedido, servico.Id_Servico]
+        [codItem, quantidade, precoUnitario, codPedido, servico.Id_Servico]
       );
       codItem++;
     }
@@ -263,14 +271,41 @@ app.post('/api/impressoes', async (req, res) => {
     console.error('Erro ao salvar os detalhes do pedido ' + codPedido + ':', err);
   }
 
+  let nomesArquivos = [];
+  try {
+    nomesArquivos = await salvarArquivosPedido(codPedido, listaArquivos);
+  } catch (err) {
+    console.error('Erro ao salvar arquivos do pedido ' + codPedido + ':', err);
+  }
+
   res.status(201).json({ cod_pedido: codPedido });
 });
+
+// Salvar os arquivos enviados em disco e oferecer download protegido na área administrativa.
+async function salvarArquivosPedido(codPedido, arquivos) {
+  const pasta = path.join(ARQUIVOS_PEDIDOS, String(codPedido));
+  await fs.mkdir(pasta, { recursive: true });
+  const nomesArquivos = [];
+
+  for (let i = 0; i < arquivos.length; i++) {
+    const arquivo = arquivos[i];
+    const extensao = path.extname(arquivo.nome_documento).slice(0, 10);
+    const nomeSeguro = `${i + 1}-${path.basename(arquivo.nome_documento, extensao).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80)}${extensao}`;
+
+    if (arquivo.conteudo_base64) {
+      await fs.writeFile(path.join(pasta, nomeSeguro), Buffer.from(arquivo.conteudo_base64, 'base64'));
+    }
+    nomesArquivos.push(nomeSeguro);
+  }
+
+  return nomesArquivos;
+}
 
 // Histórico (somente admin): um registro por pedido
 app.get('/api/impressoes', verificarAdmin, async (req, res) => {
   try {
     const [linhas] = await db.query(
-      `SELECT p.cod_pedido, p.data_hora, p.status_pagamento, p.descricao,
+      `SELECT p.cod_pedido, p.data_hora, p.status_pagamento, p.descricao, p.valor_total,
               (SELECT MAX(ip.quantidade) FROM Item_Pedido ip
                 WHERE ip.fk_Pedido_cod_pedido = p.cod_pedido) AS quantidade,
               (SELECT s.nome FROM Item_Pedido ip
@@ -341,7 +376,8 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
         orientacao: info.orientacao || 'Retrato',
         colorida: /color/i.test(l.servico_nome || ''),
         margem_mm: info.margem_mm ?? 10,
-        escala: info.escala || 100
+        escala: info.escala || 100,
+        valor_total: Number(l.valor_total) || 0,
       };
     });
 
@@ -349,6 +385,48 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ erro: 'Erro ao buscar histórico' });
+  }
+});
+
+// Confirma ou desfaz a confirmação do pagamento
+app.patch('/api/impressoes/:codPedido/pagamento', verificarAdmin, async (req, res) => {
+  const codPedido = parseInt(req.params.codPedido, 10);
+  if (!Number.isInteger(codPedido) || codPedido < 1) {
+    return res.status(400).json({ erro: 'Pedido inválido' });
+  }
+
+  const confirmado = req.body.confirmado === true;
+  try {
+    await db.query(
+      'UPDATE Pedido SET status_pagamento = ? WHERE cod_pedido = ?',
+      [confirmado ? 'recebido' : 'pendente', codPedido]
+    );
+    res.json({ cod_pedido: codPedido, status: confirmado ? 'recebido' : 'pendente' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ erro: 'Erro ao atualizar pagamento' });
+  }
+});
+
+// Download de um arquivo do pedido pela área administrativa
+app.get('/api/impressoes/:codPedido/arquivo/:indice', verificarAdmin, async (req, res) => {
+  const codPedido = parseInt(req.params.codPedido, 10);
+  const indice = parseInt(req.params.indice, 10);
+  if (!Number.isInteger(codPedido) || !Number.isInteger(indice) || indice < 0) {
+    return res.status(400).json({ erro: 'Arquivo inválido' });
+  }
+
+  try {
+    const pasta = path.join(ARQUIVOS_PEDIDOS, String(codPedido));
+    const arquivos = await fs.readdir(pasta);
+    const arquivo = arquivos.find((nome) => nome.startsWith((indice + 1) + '-'));
+    if (!arquivo) return res.status(404).json({ erro: 'Arquivo não encontrado' });
+
+    res.download(path.join(pasta, arquivo));
+  } catch (err) {
+    if (err.code === 'ENOENT') return res.status(404).json({ erro: 'Arquivo não encontrado' });
+    console.error(err);
+    res.status(500).json({ erro: 'Erro ao baixar arquivo' });
   }
 });
 

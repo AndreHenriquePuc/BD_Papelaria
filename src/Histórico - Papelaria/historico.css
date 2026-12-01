@@ -211,3 +211,47 @@ a {
 #tabela td div + div {
   margin-top: 8px;
 }
+
+/* Valor do pedido */
+.valor-pedido {
+  font-size: 16px;
+  font-weight: 800;
+  color: #17453b;
+  white-space: nowrap;
+}
+
+/* Controle simples de confirmação do pagamento */
+.pagamento-controle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pagamento-controle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #148a7d;
+  cursor: pointer;
+}
+
+.pagamento-controle.carregando {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.pagamento-texto {
+  min-width: 72px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pagamento-texto.pendente {
+  color: #9a5b0b;
+}
+
+.pagamento-texto.confirmado {
+  color: #148a7d;
+}

@@ -73,6 +73,7 @@
     sumScale: $('#sum-scale'),
     sumCopies: $('#sum-copies'),
     sumFiles: $('#sum-files'),
+    sumPrice: $('#sum-price'),
 
     btnPrint: $('#btn-print'),
     printAlert: $('#print-alert'),
@@ -188,6 +189,11 @@
     el.sumScale.textContent = `${state.scale}%`;
     el.sumCopies.textContent = state.copies;
     el.sumFiles.textContent = total ? `${total} ${total === 1 ? 'arquivo' : 'arquivos'}` : '—';
+
+    const paginas = state.files.reduce((total, f) => total + Math.max(1, Number(f.paginas) || 1), 0);
+    const precoPagina = state.color === 'color' ? 2 : 0.5;
+    const valor = paginas * state.copies * precoPagina;
+    el.sumPrice.textContent = valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
   function renderPreview() {
@@ -478,6 +484,13 @@
 
   // Envia o pedido ao servidor e devolve o número do pedido
   async function registrarImpressao(nome, email, telefone, cpf, logradouro, numero, bairro, cidade, estado) {
+    const arquivos = await Promise.all(state.files.map(async (f) => ({
+      nome_documento: f.file.name,
+      paginas: f.paginas,
+      tamanho_arquivo_mb: Number((f.file.size / (1024 * 1024)).toFixed(2)),
+      conteudo_base64: await lerArquivoComoBase64(f.file)
+    })));
+
     const resposta = await fetch('/api/impressoes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -492,11 +505,7 @@
         cidade,
         estado,
         id_categoria: state.categoria.id,
-        arquivos: state.files.map((f) => ({
-          nome_documento: f.file.name,
-          paginas: f.paginas,
-          tamanho_arquivo_mb: Number((f.file.size / (1024 * 1024)).toFixed(2))
-        })),
+        arquivos,
         copias: state.copies,
         tamanho_papel: PAPERS[state.paper].label,
         orientacao: state.orientation === 'portrait' ? 'Retrato' : 'Paisagem',
@@ -795,6 +804,15 @@
     } else {
       window.addEventListener('resize', renderPreview);
     }
+  }
+
+  function lerArquivoComoBase64(file) {
+    return new Promise((resolve, reject) => {
+      const leitor = new FileReader();
+      leitor.onload = () => resolve(String(leitor.result).split(',')[1] || '');
+      leitor.onerror = () => reject(leitor.error);
+      leitor.readAsDataURL(file);
+    });
   }
 
   loadPrefs();
