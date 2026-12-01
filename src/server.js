@@ -94,12 +94,22 @@ app.get('/api/servicos', async (req, res) => {
 // Registrar impressão (um pedido pode ter vários arquivos)
 app.post('/api/impressoes', async (req, res) => {
   const {
-    nome_cliente, email_cliente, telefone_cliente, id_categoria, arquivos, copias,
+    nome_cliente, email_cliente, telefone_cliente, cpf, logradouro, numero,
+    bairro, cidade, estado, id_categoria, arquivos, copias,
     tamanho_papel, orientacao, colorida, margem_mm, escala, valor_total
   } = req.body;
 
   const nome = String(nome_cliente || '').trim().slice(0, 100);
   const telefone = formatarTelefone(telefone_cliente);
+  const cpfLimpo = String(cpf || '').replace(/\D/g, '').slice(0, 11);
+  const cpfFormatado = cpfLimpo.length === 11
+    ? `${cpfLimpo.slice(0, 3)}.${cpfLimpo.slice(3, 6)}.${cpfLimpo.slice(6, 9)}-${cpfLimpo.slice(9)}`
+    : '';
+  const enderecoLogradouro = String(logradouro || '').trim().slice(0, 100);
+  const enderecoNumero = parseInt(numero, 10);
+  const enderecoBairro = String(bairro || '').trim().slice(0, 60);
+  const enderecoCidade = String(cidade || '').trim().slice(0, 60);
+  const enderecoEstado = String(estado || '').trim().toUpperCase().slice(0, 2);
   const idCategoria = parseInt(id_categoria, 10);
 
   const listaArquivos = (Array.isArray(arquivos) ? arquivos : [])
@@ -113,6 +123,13 @@ app.post('/api/impressoes', async (req, res) => {
 
   if (listaArquivos.length === 0 || !nome || !telefone || !idCategoria) {
     return res.status(400).json({ erro: 'Dados incompletos' });
+  }
+
+  if (
+    cpfLimpo.length !== 11 || !enderecoLogradouro || !enderecoNumero || !enderecoBairro ||
+    !enderecoCidade || !/^[A-Z]{2}$/.test(enderecoEstado)
+  ) {
+    return res.status(400).json({ erro: 'Dados pessoais ou endereço incompletos' });
   }
 
   // Serviço do catálogo que corresponde à categoria escolhida e à cor
@@ -161,6 +178,12 @@ app.post('/api/impressoes', async (req, res) => {
     let codCliente;
     if (existentes.length > 0) {
       codCliente = existentes[0].cod_cliente;
+      await conexao.query(
+        `UPDATE Cliente
+            SET CPF = ?, logradouro = ?, numero = ?, bairro = ?, cidade = ?, estado = ?
+          WHERE cod_cliente = ?`,
+        [cpfFormatado, enderecoLogradouro, enderecoNumero, enderecoBairro, enderecoCidade, enderecoEstado, codCliente]
+      );
     } else {
       const [linhasCliente] = await conexao.query(
         'SELECT COALESCE(MAX(cod_cliente), 0) + 1 AS proximo FROM Cliente FOR UPDATE'
@@ -168,8 +191,10 @@ app.post('/api/impressoes', async (req, res) => {
       codCliente = Number(linhasCliente[0].proximo);
 
       await conexao.query(
-        'INSERT INTO Cliente (cod_cliente, nome) VALUES (?, ?)',
-        [codCliente, nome]
+        `INSERT INTO Cliente
+           (cod_cliente, CPF, nome, logradouro, bairro, cidade, numero, estado)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [codCliente, cpfFormatado, nome, enderecoLogradouro, enderecoBairro, enderecoCidade, enderecoNumero, enderecoEstado]
       );
       await conexao.query(
         'INSERT INTO Telefone (Telefone, fk_Cliente_cod_cliente) VALUES (?, ?)',
@@ -221,6 +246,13 @@ app.post('/api/impressoes', async (req, res) => {
     await salvarDetalhes(codPedido, {
       nome_cliente: nome,
       email_cliente: String(email_cliente || '').slice(0, 100),
+      telefone_cliente: telefone,
+      cpf: cpfFormatado,
+      logradouro: enderecoLogradouro,
+      numero: enderecoNumero,
+      bairro: enderecoBairro,
+      cidade: enderecoCidade,
+      estado: enderecoEstado,
       arquivos: listaArquivos,
       tamanho_papel: String(tamanho_papel || 'A4').slice(0, 20),
       orientacao: String(orientacao || 'Retrato').slice(0, 20),
@@ -251,6 +283,12 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
                 WHERE ip.fk_Pedido_cod_pedido = p.cod_pedido
                 ORDER BY ip.cod_item LIMIT 1) AS categoria,
               c.nome AS cliente_nome,
+              c.CPF AS cliente_cpf,
+              c.logradouro AS cliente_logradouro,
+              c.numero AS cliente_numero,
+              c.bairro AS cliente_bairro,
+              c.cidade AS cliente_cidade,
+              c.estado AS cliente_estado,
               (SELECT GROUP_CONCAT(t.Telefone SEPARATOR ', ')
                  FROM Telefone t
                 WHERE t.fk_Cliente_cod_cliente = p.fk_Cliente_cod_cliente) AS telefones
@@ -287,6 +325,12 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
         nome_cliente: info.nome_cliente || l.cliente_nome || null,
         email_cliente: info.email_cliente || null,
         telefone_cliente: l.telefones || null,
+        cpf_cliente: l.cliente_cpf || info.cpf || null,
+        logradouro: l.cliente_logradouro || info.logradouro || null,
+        numero: l.cliente_numero || info.numero || null,
+        bairro: l.cliente_bairro || info.bairro || null,
+        cidade: l.cliente_cidade || info.cidade || null,
+        estado: l.cliente_estado || info.estado || null,
         arquivos: arquivos.map((a) => ({
           nome_documento: a.nome_documento,
           paginas: a.paginas || null,

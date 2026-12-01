@@ -355,6 +355,36 @@
             <input class="pedido-dialog__input pedido-dialog__input--icone" type="tel" id="pedido-telefone" placeholder="(31) 99999-9999" maxlength="15" autocomplete="tel" inputmode="numeric" required>
           </div>
         </div>
+
+        <div class="pedido-dialog__campo">
+          <label class="pedido-dialog__label" for="pedido-cpf">CPF</label>
+          <input class="pedido-dialog__input" type="text" id="pedido-cpf" placeholder="000.000.000-00" maxlength="14" autocomplete="off" inputmode="numeric" required>
+        </div>
+
+        <div class="pedido-dialog__campo">
+          <label class="pedido-dialog__label" for="pedido-logradouro">Logradouro</label>
+          <input class="pedido-dialog__input" type="text" id="pedido-logradouro" placeholder="Rua, avenida..." maxlength="100" autocomplete="street-address" required>
+        </div>
+
+        <div class="pedido-dialog__campo">
+          <label class="pedido-dialog__label" for="pedido-numero">Número</label>
+          <input class="pedido-dialog__input" type="number" id="pedido-numero" placeholder="Número" min="1" max="999999" autocomplete="address-line2" required>
+        </div>
+
+        <div class="pedido-dialog__campo">
+          <label class="pedido-dialog__label" for="pedido-bairro">Bairro</label>
+          <input class="pedido-dialog__input" type="text" id="pedido-bairro" placeholder="Digite o bairro" maxlength="60" autocomplete="address-level3" required>
+        </div>
+
+        <div class="pedido-dialog__campo">
+          <label class="pedido-dialog__label" for="pedido-cidade">Cidade</label>
+          <input class="pedido-dialog__input" type="text" id="pedido-cidade" placeholder="Digite a cidade" maxlength="60" autocomplete="address-level2" required>
+        </div>
+
+        <div class="pedido-dialog__campo">
+          <label class="pedido-dialog__label" for="pedido-estado">Estado</label>
+          <input class="pedido-dialog__input" type="text" id="pedido-estado" placeholder="MG" maxlength="2" minlength="2" autocomplete="address-level1" required>
+        </div>
       </div>
 
       <p class="pedido-dialog__erro" id="pedido-erro" role="alert"></p>

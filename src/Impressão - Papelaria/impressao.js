@@ -82,6 +82,13 @@
     pedidoNome: $('#pedido-nome'),
     pedidoEmail: $('#pedido-email'),
     pedidoTelefone: $('#pedido-telefone'),
+    pedidoCpf: $('#pedido-cpf'),
+    pedidoLogradouro: $('#pedido-logradouro'),
+    pedidoNumero: $('#pedido-numero'),
+    pedidoBairro: $('#pedido-bairro'),
+    pedidoCidade: $('#pedido-cidade'),
+    pedidoEstado: $('#pedido-estado'),
+
     pedidoErro: $('#pedido-erro'),
     pedidoServicos: $('#pedido-servicos'),
     listaServicos: $('#pedido-lista-servicos'),
@@ -470,7 +477,7 @@
   // ---------- Pedido ----------
 
   // Envia o pedido ao servidor e devolve o número do pedido
-  async function registrarImpressao(nome, email, telefone) {
+  async function registrarImpressao(nome, email, telefone, cpf, logradouro, numero, bairro, cidade, estado) {
     const resposta = await fetch('/api/impressoes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -478,6 +485,12 @@
         nome_cliente: nome,
         email_cliente: email,
         telefone_cliente: telefone,
+        cpf,
+        logradouro,
+        numero,
+        bairro,
+        cidade,
+        estado,
         id_categoria: state.categoria.id,
         arquivos: state.files.map((f) => ({
           nome_documento: f.file.name,
@@ -581,6 +594,12 @@
     const nome = el.pedidoNome.value.trim();
     const email = el.pedidoEmail.value.trim();
     const telefone = el.pedidoTelefone.value.trim();
+    const cpf = el.pedidoCpf.value.trim();
+    const logradouro = el.pedidoLogradouro.value.trim();
+    const numero = el.pedidoNumero.value.trim();
+    const bairro = el.pedidoBairro.value.trim();
+    const cidade = el.pedidoCidade.value.trim();
+    const estado = el.pedidoEstado.value.trim().toUpperCase();
 
     if (nome.length < 2) {
       el.pedidoErro.textContent = 'Informe o seu nome.';
@@ -597,12 +616,42 @@
       el.pedidoTelefone.focus();
       return;
     }
+    if (cpf.replace(/\D/g, '').length !== 11) {
+      el.pedidoErro.textContent = 'Informe um CPF válido com 11 dígitos.';
+      el.pedidoCpf.focus();
+      return;
+    }
+    if (!logradouro) {
+      el.pedidoErro.textContent = 'Informe o logradouro.';
+      el.pedidoLogradouro.focus();
+      return;
+    }
+    if (!numero || Number(numero) < 1) {
+      el.pedidoErro.textContent = 'Informe o número do endereço.';
+      el.pedidoNumero.focus();
+      return;
+    }
+    if (!bairro) {
+      el.pedidoErro.textContent = 'Informe o bairro.';
+      el.pedidoBairro.focus();
+      return;
+    }
+    if (!cidade) {
+      el.pedidoErro.textContent = 'Informe a cidade.';
+      el.pedidoCidade.focus();
+      return;
+    }
+    if (!/^[A-Z]{2}$/.test(estado)) {
+      el.pedidoErro.textContent = 'Informe a UF do estado com duas letras.';
+      el.pedidoEstado.focus();
+      return;
+    }
 
     el.btnEnviar.disabled = true;
     el.btnEnviar.textContent = 'Enviando…';
 
     try {
-      const codPedido = await registrarImpressao(nome, email, telefone);
+      const codPedido = await registrarImpressao(nome, email, telefone, cpf, logradouro, Number(numero), bairro, cidade, estado);
 
       const qtd = state.files.length;
       const copias = state.copies;
@@ -704,6 +753,20 @@
       el.pedidoTelefone.value = t;
     });
 
+    // Máscara do CPF: 999.999.999-99
+    el.pedidoCpf.addEventListener('input', () => {
+      const d = el.pedidoCpf.value.replace(/\D/g, '').slice(0, 11);
+      let cpf = d;
+      if (d.length > 9) cpf = `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+      else if (d.length > 6) cpf = `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+      else if (d.length > 3) cpf = `${d.slice(0, 3)}.${d.slice(3)}`;
+      el.pedidoCpf.value = cpf;
+    });
+
+    el.pedidoEstado.addEventListener('input', () => {
+      el.pedidoEstado.value = el.pedidoEstado.value.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase();
+    });
+
     el.btnPrint.addEventListener('click', abrirPedido);
     el.pedidoForm.addEventListener('submit', enviarPedido);
     el.btnCancelar.addEventListener('click', () => el.dialog.close());
@@ -717,6 +780,12 @@
         el.pedidoNome.value = '';
         el.pedidoEmail.value = '';
         el.pedidoTelefone.value = '';
+        el.pedidoCpf.value = '';
+        el.pedidoLogradouro.value = '';
+        el.pedidoNumero.value = '';
+        el.pedidoBairro.value = '';
+        el.pedidoCidade.value = '';
+        el.pedidoEstado.value = '';
         limparArquivos();
       }
     });
