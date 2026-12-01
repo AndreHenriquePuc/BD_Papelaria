@@ -194,6 +194,27 @@ function criarLinha(i) {
   tdStatus.appendChild(controle);
   tr.appendChild(tdStatus);
 
+  const tdAvaliacao = document.createElement("td");
+  if (i.avaliacao_nota == null) {
+    const aguardando = document.createElement("strong");
+    aguardando.textContent = "Sem avaliação";
+    tdAvaliacao.appendChild(aguardando);
+    const detalhe = document.createElement("small");
+    detalhe.textContent = "Aguardando feedback";
+    tdAvaliacao.appendChild(detalhe);
+  } else {
+    tdAvaliacao.className = "avaliacao-pedido";
+    const nota = document.createElement("strong");
+    nota.textContent = `${i.avaliacao_nota}/10`;
+    tdAvaliacao.appendChild(nota);
+    if (i.avaliacao_comentario) {
+      const comentario = document.createElement("small");
+      comentario.textContent = i.avaliacao_comentario;
+      tdAvaliacao.appendChild(comentario);
+    }
+  }
+  tr.appendChild(tdAvaliacao);
+
   return tr;
 }
 

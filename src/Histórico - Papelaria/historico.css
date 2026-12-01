@@ -255,3 +255,13 @@ a {
 .pagamento-texto.confirmado {
   color: #148a7d;
 }
+
+.avaliacao-pedido strong {
+  color: #17453b;
+  font-size: 15px;
+}
+
+.avaliacao-pedido small {
+  max-width: 220px;
+  white-space: normal;
+}

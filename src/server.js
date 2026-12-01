@@ -326,7 +326,13 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
               c.estado AS cliente_estado,
               (SELECT GROUP_CONCAT(t.Telefone SEPARATOR ', ')
                  FROM Telefone t
-                WHERE t.fk_Cliente_cod_cliente = p.fk_Cliente_cod_cliente) AS telefones
+                WHERE t.fk_Cliente_cod_cliente = p.fk_Cliente_cod_cliente) AS telefones,
+              (SELECT a.nota FROM Avaliacao a
+                WHERE a.fk_Pedido_cod_pedido = p.cod_pedido
+                ORDER BY a.cod_avaliacao DESC LIMIT 1) AS avaliacao_nota,
+              (SELECT a.comentario FROM Avaliacao a
+                WHERE a.fk_Pedido_cod_pedido = p.cod_pedido
+                ORDER BY a.cod_avaliacao DESC LIMIT 1) AS avaliacao_comentario
          FROM Pedido p
          LEFT JOIN Cliente c ON c.cod_cliente = p.fk_Cliente_cod_cliente
         WHERE EXISTS (SELECT 1 FROM Item_Pedido ip
@@ -378,6 +384,8 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
         margem_mm: info.margem_mm ?? 10,
         escala: info.escala || 100,
         valor_total: Number(l.valor_total) || 0,
+        avaliacao_nota: l.avaliacao_nota == null ? null : Number(l.avaliacao_nota),
+        avaliacao_comentario: l.avaliacao_comentario || null,
       };
     });
 
@@ -427,6 +435,67 @@ app.get('/api/impressoes/:codPedido/arquivo/:indice', verificarAdmin, async (req
     if (err.code === 'ENOENT') return res.status(404).json({ erro: 'Arquivo não encontrado' });
     console.error(err);
     res.status(500).json({ erro: 'Erro ao baixar arquivo' });
+  }
+});
+
+// Avaliação feita pelo cliente depois do pedido
+app.post('/api/impressoes/:codPedido/avaliacao', async (req, res) => {
+  const codPedido = parseInt(req.params.codPedido, 10);
+  const nota = Number(req.body.nota);
+  const comentario = String(req.body.comentario || '').trim().slice(0, 255);
+
+  if (!Number.isInteger(codPedido) || codPedido < 1) {
+    return res.status(400).json({ erro: 'Pedido inválido' });
+  }
+  if (!Number.isInteger(nota) || nota < 0 || nota > 10) {
+    return res.status(400).json({ erro: 'A nota deve ser um número inteiro entre 0 e 10' });
+  }
+
+  try {
+    const [pedidos] = await db.query(
+      'SELECT cod_pedido FROM Pedido WHERE cod_pedido = ?',
+      [codPedido]
+    );
+    if (pedidos.length === 0) {
+      return res.status(404).json({ erro: 'Pedido não encontrado' });
+    }
+
+    const [existentes] = await db.query(
+      'SELECT cod_avaliacao FROM Avaliacao WHERE fk_Pedido_cod_pedido = ? LIMIT 1',
+      [codPedido]
+    );
+
+    let codAvaliacao;
+    if (existentes.length > 0) {
+      codAvaliacao = existentes[0].cod_avaliacao;
+      await db.query(
+        `UPDATE Avaliacao
+            SET nota = ?, comentario = ?
+          WHERE fk_Pedido_cod_pedido = ?`,
+        [nota, comentario, codPedido]
+      );
+    } else {
+      const [linhasAvaliacao] = await db.query(
+        'SELECT COALESCE(MAX(cod_avaliacao), 0) + 1 AS proximo FROM Avaliacao FOR UPDATE'
+      );
+      codAvaliacao = Number(linhasAvaliacao[0].proximo);
+      await db.query(
+        `INSERT INTO Avaliacao
+           (cod_avaliacao, nota, comentario, fk_Pedido_cod_pedido)
+         VALUES (?, ?, ?, ?)`,
+        [codAvaliacao, nota, comentario, codPedido]
+      );
+    }
+
+    res.status(201).json({
+      cod_avaliacao: codAvaliacao,
+      cod_pedido: codPedido,
+      nota,
+      comentario
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ erro: 'Erro ao salvar avaliação' });
   }
 });
 

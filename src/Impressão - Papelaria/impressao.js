@@ -34,6 +34,7 @@
 
   let proximoId = 1;
   let ocupado = false;
+  let pedidoAvaliadoId = null;
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -101,6 +102,11 @@
     btnEnviar: $('#pedido-enviar'),
     pedidoSucesso: $('#pedido-sucesso'),
     pedidoSucessoTexto: $('#pedido-sucesso-texto'),
+    pedidoAvaliacao: $('#pedido-avaliacao'),
+    pedidoAvaliacaoNota: $('#pedido-avaliacao-nota'),
+    pedidoAvaliacaoComentario: $('#pedido-avaliacao-comentario'),
+    pedidoAvaliacaoErro: $('#pedido-avaliacao-erro'),
+    btnAvaliacaoEnviar: $('#pedido-avaliacao-enviar'),
     btnFechar: $('#pedido-fechar'),
   };
 
@@ -671,12 +677,66 @@
         'Guarde esse número para acompanhar a sua impressão.';
       mostrarVista('sucesso');
       el.btnFechar.focus();
+
+      pedidoAvaliadoId = codPedido;
+      el.pedidoAvaliacao.reset();
+      el.pedidoAvaliacaoNota.disabled = false;
+      el.pedidoAvaliacaoComentario.disabled = false;
+      el.btnAvaliacaoEnviar.disabled = false;
+      el.btnAvaliacaoEnviar.textContent = 'Enviar avaliação';
+      el.pedidoAvaliacaoErro.textContent = '';
     } catch (err) {
       console.error('Erro ao enviar o pedido:', err);
       el.pedidoErro.textContent = 'Não foi possível enviar o pedido à papelaria. Tente novamente.';
     } finally {
       el.btnEnviar.disabled = false;
       el.btnEnviar.textContent = 'Enviar pedido';
+    }
+  }
+
+  async function enviarAvaliacao(e) {
+    e.preventDefault();
+    el.pedidoAvaliacaoErro.textContent = '';
+
+    if (!pedidoAvaliadoId) {
+      el.pedidoAvaliacaoErro.textContent = 'Pedido inválido para avaliação.';
+      return;
+    }
+
+    const nota = Number(el.pedidoAvaliacaoNota.value);
+    if (!Number.isInteger(nota) || nota < 0 || nota > 10) {
+      el.pedidoAvaliacaoErro.textContent = 'Selecione uma nota entre 0 e 10.';
+      el.pedidoAvaliacaoNota.focus();
+      return;
+    }
+
+    el.btnAvaliacaoEnviar.disabled = true;
+    el.btnAvaliacaoEnviar.textContent = 'Enviando…';
+
+    try {
+      const resposta = await fetch(`/api/impressoes/${pedidoAvaliadoId}/avaliacao`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nota,
+          comentario: el.pedidoAvaliacaoComentario.value.trim()
+        })
+      });
+      if (!resposta.ok) {
+        const dados = await resposta.json().catch(() => ({}));
+        throw new Error(dados.erro || 'Não foi possível salvar a avaliação');
+      }
+
+      el.pedidoAvaliacaoErro.style.color = '#1f8a73';
+      el.pedidoAvaliacaoErro.textContent = 'Avaliação enviada. Obrigado pelo seu feedback!';
+      el.pedidoAvaliacaoNota.disabled = true;
+      el.pedidoAvaliacaoComentario.disabled = true;
+      el.btnAvaliacaoEnviar.textContent = 'Avaliação enviada';
+    } catch (err) {
+      el.pedidoAvaliacaoErro.style.color = '#c0392b';
+      el.pedidoAvaliacaoErro.textContent = err.message;
+      el.btnAvaliacaoEnviar.disabled = false;
+      el.btnAvaliacaoEnviar.textContent = 'Enviar avaliação';
     }
   }
 
@@ -778,6 +838,7 @@
 
     el.btnPrint.addEventListener('click', abrirPedido);
     el.pedidoForm.addEventListener('submit', enviarPedido);
+    el.pedidoAvaliacao.addEventListener('submit', enviarAvaliacao);
     el.btnCancelar.addEventListener('click', () => el.dialog.close());
     el.btnServicosCancelar.addEventListener('click', () => el.dialog.close());
     el.btnVoltar.addEventListener('click', () => mostrarVista('servicos'));
@@ -795,6 +856,8 @@
         el.pedidoBairro.value = '';
         el.pedidoCidade.value = '';
         el.pedidoEstado.value = '';
+        el.pedidoAvaliacao.reset();
+        pedidoAvaliadoId = null;
         limparArquivos();
       }
     });

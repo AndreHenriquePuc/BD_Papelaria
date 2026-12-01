@@ -410,6 +410,29 @@
 
       <p class="pedido-dialog__destaque" id="pedido-sucesso-texto"></p>
 
+      <form class="pedido-dialog__avaliacao" id="pedido-avaliacao">
+        <h3>Avalie o seu pedido</h3>
+        <label for="pedido-avaliacao-nota">Nota de 0 a 10</label>
+        <select class="pedido-dialog__input" id="pedido-avaliacao-nota" required>
+          <option value="">Selecione uma nota</option>
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+        </select>
+        <label for="pedido-avaliacao-comentario">Comentário</label>
+        <textarea class="pedido-dialog__input pedido-dialog__textarea" id="pedido-avaliacao-comentario" maxlength="255" placeholder="Conte como foi sua experiência (opcional)"></textarea>
+        <p class="pedido-dialog__erro" id="pedido-avaliacao-erro" role="alert"></p>
+        <button type="submit" class="pedido-dialog__btn" id="pedido-avaliacao-enviar">Enviar avaliação</button>
+      </form>
+
       <div class="pedido-dialog__acoes">
         <button type="button" class="pedido-dialog__btn" id="pedido-fechar">Fechar</button>
       </div>
