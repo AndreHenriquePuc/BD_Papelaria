@@ -265,3 +265,131 @@ a {
   max-width: 220px;
   white-space: normal;
 }
+
+.entrega-botao {
+  padding: 7px 10px;
+  white-space: nowrap;
+  background: #17453b;
+}
+
+.entrega-validada {
+  color: #148a7d;
+  font-size: 13px;
+}
+
+.entrega-dialog {
+  width: min(520px, calc(100% - 32px));
+  border: 1px solid #e9e4d9;
+  border-radius: 14px;
+  padding: 0;
+  color: #1f2a28;
+  box-shadow: 0 24px 70px rgba(23, 69, 59, 0.25);
+}
+
+.entrega-dialog::backdrop {
+  background: rgba(23, 69, 59, 0.45);
+}
+
+.entrega-dialog form {
+  display: block;
+  margin: 0;
+  padding: 22px;
+  border: 0;
+}
+
+.entrega-dialog__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.entrega-dialog__etiqueta {
+  color: #148a7d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.entrega-dialog h2 {
+  margin-top: 4px;
+  color: #17453b;
+}
+
+.entrega-dialog__fechar {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: #f6f2ea;
+  color: #17453b;
+  font-size: 22px;
+}
+
+.entrega-dialog__dados {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.entrega-dialog__dados div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f8f5ef;
+}
+
+.entrega-dialog__dados span {
+  color: #7b8582;
+  font-size: 11px;
+}
+
+.entrega-dialog__data {
+  grid-column: 1 / -1;
+}
+
+.entrega-dialog label {
+  margin-bottom: 6px;
+}
+
+.entrega-dialog input {
+  width: 100%;
+  height: 42px;
+}
+
+.entrega-dialog__erro {
+  min-height: 20px;
+  margin-top: 6px;
+  color: #b33a32;
+  font-size: 12px;
+}
+
+.entrega-dialog__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.entrega-dialog__cancelar {
+  background: transparent;
+  color: #17453b;
+  border: 1px solid #d8d2c5;
+}
+
+.entrega-dialog__confirmar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 520px) {
+  .entrega-dialog__dados {
+    grid-template-columns: 1fr;
+  }
+
+  .entrega-dialog__data {
+    grid-column: auto;
+  }
+}

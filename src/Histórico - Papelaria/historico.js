@@ -215,6 +215,30 @@ function criarLinha(i) {
   }
   tr.appendChild(tdAvaliacao);
 
+  const tdEntrega = document.createElement("td");
+  if (i.entrega) {
+    const validada = document.createElement("strong");
+    validada.className = "entrega-validada";
+    validada.textContent = "Entregue #" + i.entrega.cod_entrega;
+    tdEntrega.appendChild(validada);
+
+    const pessoa = document.createElement("small");
+    pessoa.textContent = i.entrega.recebido_por;
+    tdEntrega.appendChild(pessoa);
+
+    const dataEntrega = document.createElement("small");
+    dataEntrega.textContent = new Date(i.entrega.data_hora).toLocaleString("pt-BR");
+    tdEntrega.appendChild(dataEntrega);
+  } else {
+    const botaoEntrega = document.createElement("button");
+    botaoEntrega.type = "button";
+    botaoEntrega.className = "entrega-botao";
+    botaoEntrega.textContent = "Validar entrega";
+    botaoEntrega.addEventListener("click", () => abrirEntrega(i.cod_pedido));
+    tdEntrega.appendChild(botaoEntrega);
+  }
+  tr.appendChild(tdEntrega);
+
   return tr;
 }
 
@@ -306,3 +330,88 @@ btnOrdenar.addEventListener("click", () => {
 dataInicio.value = "";
 dataFim.value = "";
 carregarHistorico();
+
+const entregaDialog = document.getElementById("entrega-dialog");
+const entregaForm = document.getElementById("entrega-form");
+const entregaFechar = document.getElementById("entrega-fechar");
+const entregaCancelar = document.getElementById("entrega-cancelar");
+const entregaConfirmar = document.getElementById("entrega-confirmar");
+const entregaCodigo = document.getElementById("entrega-codigo");
+const entregaPedido = document.getElementById("entrega-pedido");
+const entregaData = document.getElementById("entrega-data");
+const entregaRecebido = document.getElementById("entrega-recebido");
+const entregaErro = document.getElementById("entrega-erro");
+let pedidoEntregaAtual = null;
+
+function fecharEntrega() {
+  entregaForm.reset();
+  entregaErro.textContent = "";
+  pedidoEntregaAtual = null;
+  entregaDialog.close();
+}
+
+async function abrirEntrega(codPedido) {
+  pedidoEntregaAtual = codPedido;
+  entregaForm.reset();
+  entregaErro.textContent = "";
+
+  try {
+    const resposta = await fetch(`/api/impressoes/${codPedido}/entrega/novo`, {
+      headers: { Authorization: "Bearer " + token }
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.erro || "Não foi possível iniciar a entrega");
+
+    entregaCodigo.textContent = "#" + dados.cod_entrega;
+    entregaPedido.textContent = "#" + dados.cod_pedido;
+    entregaData.textContent = new Date(dados.data_hora).toLocaleString("pt-BR");
+    entregaDialog.showModal();
+    entregaRecebido.focus();
+  } catch (err) {
+    pedidoEntregaAtual = null;
+    alert(err.message);
+  }
+}
+
+entregaFechar.addEventListener("click", fecharEntrega);
+entregaCancelar.addEventListener("click", fecharEntrega);
+
+entregaDialog.addEventListener("click", (event) => {
+  if (event.target === entregaDialog) fecharEntrega();
+});
+
+entregaForm.addEventListener("submit", async (event) => {
+  event.preventEventDefault?.();
+  event.preventDefault();
+  if (!pedidoEntregaAtual) return;
+
+  const recebidoPor = entregaRecebido.value.trim();
+  if (!recebidoPor) {
+    entregaErro.textContent = "Informe o nome da pessoa que recebeu a entrega.";
+    entregaRecebido.focus();
+    return;
+  }
+
+  entregaConfirmar.disabled = true;
+  entregaErro.textContent = "";
+
+  try {
+    const resposta = await fetch(`/api/impressoes/${pedidoEntregaAtual}/entrega`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({ recebido_por: recebidoPor })
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.erro || "Não foi possível validar a entrega");
+
+    fecharEntrega();
+    await carregarHistorico();
+  } catch (err) {
+    entregaErro.textContent = err.message;
+  } finally {
+    entregaConfirmar.disabled = false;
+  }
+});

@@ -332,7 +332,16 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
                 ORDER BY a.cod_avaliacao DESC LIMIT 1) AS avaliacao_nota,
               (SELECT a.comentario FROM Avaliacao a
                 WHERE a.fk_Pedido_cod_pedido = p.cod_pedido
-                ORDER BY a.cod_avaliacao DESC LIMIT 1) AS avaliacao_comentario
+                ORDER BY a.cod_avaliacao DESC LIMIT 1) AS avaliacao_comentario,
+              (SELECT e.cod_entrega FROM Entrega e
+                WHERE e.fk_Pedido_cod_pedido = p.cod_pedido
+                ORDER BY e.cod_entrega DESC LIMIT 1) AS entrega_codigo,
+              (SELECT e.data_hora FROM Entrega e
+                WHERE e.fk_Pedido_cod_pedido = p.cod_pedido
+                ORDER BY e.cod_entrega DESC LIMIT 1) AS entrega_data,
+              (SELECT e.recebido_por FROM Entrega e
+                WHERE e.fk_Pedido_cod_pedido = p.cod_pedido
+                ORDER BY e.cod_entrega DESC LIMIT 1) AS entrega_recebido_por
          FROM Pedido p
          LEFT JOIN Cliente c ON c.cod_cliente = p.fk_Cliente_cod_cliente
         WHERE EXISTS (SELECT 1 FROM Item_Pedido ip
@@ -386,6 +395,11 @@ app.get('/api/impressoes', verificarAdmin, async (req, res) => {
         valor_total: Number(l.valor_total) || 0,
         avaliacao_nota: l.avaliacao_nota == null ? null : Number(l.avaliacao_nota),
         avaliacao_comentario: l.avaliacao_comentario || null,
+        entrega: l.entrega_codigo == null ? null : {
+          cod_entrega: Number(l.entrega_codigo),
+          data_hora: l.entrega_data,
+          recebido_por: l.entrega_recebido_por
+        }
       };
     });
 
@@ -496,6 +510,111 @@ app.post('/api/impressoes/:codPedido/avaliacao', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ erro: 'Erro ao salvar avaliação' });
+  }
+});
+
+// Gera os dados de identificação de uma entrega antes da confirmação
+app.get('/api/impressoes/:codPedido/entrega/novo', verificarAdmin, async (req, res) => {
+  const codPedido = parseInt(req.params.codPedido, 10);
+  if (!Number.isInteger(codPedido) || codPedido < 1) {
+    return res.status(400).json({ erro: 'Pedido inválido' });
+  }
+
+  try {
+    const [pedidos] = await db.query(
+      'SELECT cod_pedido FROM Pedido WHERE cod_pedido = ?',
+      [codPedido]
+    );
+    if (pedidos.length === 0) {
+      return res.status(404).json({ erro: 'Pedido não encontrado' });
+    }
+
+    const [existentes] = await db.query(
+      'SELECT cod_entrega FROM Entrega WHERE fk_Pedido_cod_pedido = ? LIMIT 1',
+      [codPedido]
+    );
+    if (existentes.length) {
+      return res.status(409).json({
+        erro: 'Este pedido já possui uma entrega validada',
+        entrega: existentes[0]
+      });
+    }
+
+    const [linhas] = await db.query(
+      'SELECT COALESCE(MAX(cod_entrega), 0) + 1 AS proximo FROM Entrega'
+    );
+
+    res.json({
+      cod_entrega: Number(linhas[0].proximo),
+      data_hora: new Date().toISOString(),
+      cod_pedido: codPedido
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ erro: 'Erro ao gerar os dados da entrega' });
+  }
+});
+
+// Valida a entrega e registra os dados na tabela Entrega
+app.post('/api/impressoes/:codPedido/entrega', verificarAdmin, async (req, res) => {
+  const codPedido = parseInt(req.params.codPedido, 10);
+  const recebidoPor = String(req.body.recebido_por || '').trim().slice(0, 100);
+
+  if (!Number.isInteger(codPedido) || codPedido < 1) {
+    return res.status(400).json({ erro: 'Pedido inválido' });
+  }
+  if (!recebidoPor) {
+    return res.status(400).json({ erro: 'Informe o nome da pessoa que recebeu a entrega' });
+  }
+
+  const conexao = await db.getConnection();
+  try {
+    await conexao.beginTransaction();
+
+    const [pedidos] = await conexao.query(
+      'SELECT cod_pedido FROM Pedido WHERE cod_pedido = ?',
+      [codPedido]
+    );
+    if (pedidos.length === 0) {
+      await conexao.rollback();
+      return res.status(404).json({ erro: 'Pedido não encontrado' });
+    }
+
+    const [existentes] = await conexao.query(
+      'SELECT cod_entrega FROM Entrega WHERE fk_Pedido_cod_pedido = ? LIMIT 1',
+      [codPedido]
+    );
+    if (existentes.length) {
+      await conexao.rollback();
+      return res.status(409).json({ erro: 'Este pedido já possui uma entrega validada' });
+    }
+
+    const [linhas] = await conexao.query(
+      'SELECT COALESCE(MAX(cod_entrega), 0) + 1 AS proximo FROM Entrega FOR UPDATE'
+    );
+    const codEntrega = Number(linhas[0].proximo);
+
+    await conexao.query(
+      `INSERT INTO Entrega
+         (cod_entrega, data_hora, recebido_por, fk_Pedido_cod_pedido)
+       VALUES (?, NOW(), ?, ?)`,
+      [codEntrega, recebidoPor, codPedido]
+    );
+
+    const [entrega] = await conexao.query(
+      `SELECT cod_entrega, data_hora, recebido_por, fk_Pedido_cod_pedido
+         FROM Entrega WHERE cod_entrega = ?`,
+      [codEntrega]
+    );
+
+    await conexao.commit();
+    res.status(201).json(entrega[0]);
+  } catch (err) {
+    await conexao.rollback();
+    console.error(err);
+    res.status(500).json({ erro: 'Erro ao validar entrega' });
+  } finally {
+    conexao.release();
   }
 });
 

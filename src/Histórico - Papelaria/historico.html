@@ -58,6 +58,7 @@
           <th>Valor</th>
           <th>Status do pagamento</th>
           <th>Avaliação</th>
+          <th>Entrega</th>
         </tr>
       </thead>
       <tbody>
@@ -66,6 +67,42 @@
     </table>
     <p id="vazio" hidden>Nenhum pedido encontrado com esses filtros.</p>
     <p id="resumo" class="rodape">Mostrando 1 a 5 de 5 pedidos</p>
+
+    <dialog id="entrega-dialog" class="entrega-dialog" aria-labelledby="entrega-titulo">
+      <form id="entrega-form" novalidate>
+        <div class="entrega-dialog__cabecalho">
+          <div>
+            <span class="entrega-dialog__etiqueta">VALIDAÇÃO DE ENTREGA</span>
+            <h2 id="entrega-titulo">Validar entrega</h2>
+          </div>
+          <button type="button" id="entrega-fechar" class="entrega-dialog__fechar" aria-label="Fechar">×</button>
+        </div>
+
+        <div class="entrega-dialog__dados">
+          <div>
+            <span>Código da entrega</span>
+            <strong id="entrega-codigo">—</strong>
+          </div>
+          <div>
+            <span>Pedido</span>
+            <strong id="entrega-pedido">—</strong>
+          </div>
+          <div class="entrega-dialog__data">
+            <span>Data e hora</span>
+            <strong id="entrega-data">—</strong>
+          </div>
+        </div>
+
+        <label for="entrega-recebido">Pessoa que recebeu a entrega</label>
+        <input type="text" id="entrega-recebido" maxlength="100" placeholder="Nome completo" autocomplete="name" required>
+        <p id="entrega-erro" class="entrega-dialog__erro" role="alert"></p>
+
+        <div class="entrega-dialog__acoes">
+          <button type="button" id="entrega-cancelar" class="entrega-dialog__cancelar">Cancelar</button>
+          <button type="submit" id="entrega-confirmar" class="entrega-dialog__confirmar">Confirmar entrega</button>
+        </div>
+      </form>
+    </dialog>
   </main>
   <script src="historico.js"></script>
 </body>
