@@ -1,5 +1,6 @@
 const mysql = require('mysql2/promise');
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -7,7 +8,12 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   waitForConnections: true,
-  connectionLimit: 10
+  connectionLimit: 10,
+  ssl: {
+  minVersion: 'TLSv1.2',
+  rejectUnauthorized: true
+}
 });
 
 module.exports = pool;
+

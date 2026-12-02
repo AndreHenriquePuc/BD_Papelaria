@@ -278,7 +278,11 @@ a {
 }
 
 .entrega-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(520px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
   border: 1px solid #e9e4d9;
   border-radius: 14px;
   padding: 0;
