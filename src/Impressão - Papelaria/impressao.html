@@ -392,9 +392,46 @@
       <div class="pedido-dialog__acoes">
         <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-voltar">Voltar</button>
         <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-cancelar">Cancelar</button>
-        <button type="submit" class="pedido-dialog__btn" id="pedido-enviar">Enviar pedido</button>
+        <button type="submit" class="pedido-dialog__btn" id="pedido-enviar">Continuar</button>
       </div>
     </form>
+
+        <div class="pedido-dialog__vista-pagamento" id="pedido-pagamento" hidden>
+      <div class="pedido-dialog__head">
+        <span class="pedido-dialog__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
+        </span>
+        <div>
+          <h2 class="pedido-dialog__title">Como você quer pagar?</h2>
+          <p class="pedido-dialog__text">Escolha a forma de pagamento para finalizar o pedido.</p>
+        </div>
+      </div>
+
+      <div class="pedido-dialog__opcoes" role="radiogroup" aria-label="Forma de pagamento">
+        <label class="pedido-dialog__opcao">
+          <input type="radio" name="pagamento" value="online">
+          <span class="pedido-dialog__opcao-texto">
+            <span class="pedido-dialog__opcao-nome">Pagar online</span>
+            <span class="pedido-dialog__opcao-desc">QR Code Pix na hora</span>
+          </span>
+        </label>
+        <label class="pedido-dialog__opcao">
+          <input type="radio" name="pagamento" value="entrega">
+          <span class="pedido-dialog__opcao-texto">
+            <span class="pedido-dialog__opcao-nome">Pagar na entrega</span>
+            <span class="pedido-dialog__opcao-desc">Você paga ao receber</span>
+          </span>
+        </label>
+      </div>
+
+      <p class="pedido-dialog__erro" id="pedido-pagamento-erro" role="alert"></p>
+
+      <div class="pedido-dialog__acoes">
+        <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-pagamento-voltar">Voltar</button>
+        <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-pagamento-cancelar">Cancelar</button>
+        <button type="button" class="pedido-dialog__btn" id="pedido-pagamento-confirmar">Confirmar pedido</button>
+      </div>
+    </div>
 
     <div class="pedido-dialog__sucesso" id="pedido-sucesso" hidden>
       <div class="pedido-dialog__head">

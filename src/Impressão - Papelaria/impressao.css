@@ -1085,3 +1085,68 @@ a { color: inherit; }
 .pedido-dialog__avaliacao .pedido-dialog__btn {
   justify-self: end;
 }
+
+.pedido-dialog__vista-pagamento {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px;
+}
+
+.pedido-dialog__vista-pagamento[hidden] {
+  display: none;
+}
+
+.pedido-dialog__opcoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.pedido-dialog__opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #ebe8df;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.pedido-dialog__opcao:hover {
+  border-color: #c9d8d2;
+}
+
+.pedido-dialog__opcao:has(input:checked) {
+  border-color: #1f8a73;
+  background: #e4f0ea;
+}
+
+.pedido-dialog__opcao input {
+  margin-top: 3px;
+  accent-color: #1f8a73;
+}
+
+.pedido-dialog__opcao-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pedido-dialog__opcao-nome {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.pedido-dialog__opcao-desc {
+  font-size: 12px;
+  color: #77736a;
+}
+
+@media (max-width: 520px) {
+  .pedido-dialog__opcoes {
+    grid-template-columns: 1fr;
+  }
+}

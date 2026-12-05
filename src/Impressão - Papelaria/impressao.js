@@ -179,6 +179,12 @@
     el.customColor.value = state.accent;
   }
 
+  function calcularPreco() {
+    const paginas = state.files.reduce((total, f) => total + Math.max(1, Number(f.paginas) || 1), 0);
+    const precoPagina = state.color === 'color' ? 2 : 0.5;
+    return Math.round(paginas * state.copies * precoPagina * 100) / 100;
+  }
+
   function renderTexts() {
     const orientationText = state.orientation === 'portrait' ? 'Retrato' : 'Paisagem';
     const marginText = state.margin === 0 ? 'Sem margens' : `${state.margin} mm`;
@@ -196,9 +202,7 @@
     el.sumCopies.textContent = state.copies;
     el.sumFiles.textContent = total ? `${total} ${total === 1 ? 'arquivo' : 'arquivos'}` : '—';
 
-    const paginas = state.files.reduce((total, f) => total + Math.max(1, Number(f.paginas) || 1), 0);
-    const precoPagina = state.color === 'color' ? 2 : 0.5;
-    const valor = paginas * state.copies * precoPagina;
+    const valor = calcularPreco();
     el.sumPrice.textContent = valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
@@ -489,7 +493,7 @@
   // ---------- Pedido ----------
 
   // Envia o pedido ao servidor e devolve o número do pedido
-  async function registrarImpressao(nome, email, telefone, cpf, logradouro, numero, bairro, cidade, estado) {
+    async function registrarImpressao(nome, email, telefone, cpf, logradouro, numero, bairro, cidade, estado, pagamento) {
     const arquivos = await Promise.all(state.files.map(async (f) => ({
       nome_documento: f.file.name,
       paginas: f.paginas,
@@ -510,6 +514,8 @@
         bairro,
         cidade,
         estado,
+        pagamento,
+        valor_total: calcularPreco(),
         id_categoria: state.categoria.id,
         arquivos,
         copias: state.copies,
@@ -522,17 +528,20 @@
     });
 
     if (!resposta.ok) {
-      throw new Error('O servidor respondeu com status ' + resposta.status);
+      const corpo = await resposta.json().catch(() => ({}));
+      throw new Error(corpo.erro || 'O servidor respondeu com status ' + resposta.status);
     }
 
     const dados = await resposta.json();
     return dados.cod_pedido;
   }
 
-    // Mostra uma das telas do diálogo: 'servicos', 'dados' ou 'sucesso'
+
+   // Mostra uma das telas do diálogo: 'servicos', 'dados', 'pagamento' ou 'sucesso'
   function mostrarVista(vista) {
     el.pedidoServicos.hidden = vista !== 'servicos';
     el.pedidoForm.hidden = vista !== 'dados';
+    document.getElementById('pedido-pagamento').hidden = vista !== 'pagamento';
     el.pedidoSucesso.hidden = vista !== 'sucesso';
   }
 
@@ -595,9 +604,9 @@
     carregarServicos();
   }
 
-  // Envio do formulário de nome, e-mail e telefone
-    // Envio do formulário de nome, e-mail e telefone
-  async function enviarPedido(e) {
+  
+    // Tela de dados: valida os dados do cliente e segue para a forma de pagamento
+  function continuarParaPagamento(e) {
     e.preventDefault();
     el.pedidoErro.textContent = '';
 
@@ -614,83 +623,96 @@
     const numero = el.pedidoNumero.value.trim();
     const bairro = el.pedidoBairro.value.trim();
     const cidade = el.pedidoCidade.value.trim();
-    const estado = el.pedidoEstado.value.trim().toUpperCase();
+    const estado = el.pedidoEstado.value.trim();
 
-    if (nome.length < 2) {
-      el.pedidoErro.textContent = 'Informe o seu nome.';
-      el.pedidoNome.focus();
-      return;
-    }
-    if (!email || !el.pedidoEmail.checkValidity()) {
-      el.pedidoErro.textContent = 'Informe um e-mail válido.';
-      el.pedidoEmail.focus();
-      return;
-    }
-    if (telefone.replace(/\D/g, '').length < 10) {
-      el.pedidoErro.textContent = 'Informe um telefone válido, com DDD.';
-      el.pedidoTelefone.focus();
-      return;
-    }
-    if (cpf.replace(/\D/g, '').length !== 11) {
-      el.pedidoErro.textContent = 'Informe um CPF válido com 11 dígitos.';
-      el.pedidoCpf.focus();
-      return;
-    }
-    if (!logradouro) {
-      el.pedidoErro.textContent = 'Informe o logradouro.';
-      el.pedidoLogradouro.focus();
-      return;
-    }
-    if (!numero || Number(numero) < 1) {
-      el.pedidoErro.textContent = 'Informe o número do endereço.';
-      el.pedidoNumero.focus();
-      return;
-    }
-    if (!bairro) {
-      el.pedidoErro.textContent = 'Informe o bairro.';
-      el.pedidoBairro.focus();
-      return;
-    }
-    if (!cidade) {
-      el.pedidoErro.textContent = 'Informe a cidade.';
-      el.pedidoCidade.focus();
-      return;
-    }
-    if (!/^[A-Z]{2}$/.test(estado)) {
-      el.pedidoErro.textContent = 'Informe a UF do estado com duas letras.';
-      el.pedidoEstado.focus();
-      return;
-    }
+    const avisar = (mensagem, campo) => {
+      el.pedidoErro.textContent = mensagem;
+      campo.focus();
+    };
 
-    el.btnEnviar.disabled = true;
-    el.btnEnviar.textContent = 'Enviando…';
+    if (nome.length < 2) return avisar('Informe o seu nome.', el.pedidoNome);
+    if (!email || !el.pedidoEmail.checkValidity()) return avisar('Informe um e-mail válido.', el.pedidoEmail);
+    if (telefone.replace(/\D/g, '').length < 10) return avisar('Informe um telefone válido, com DDD.', el.pedidoTelefone);
+    if (cpf.replace(/\D/g, '').length !== 11) return avisar('Informe um CPF válido, com 11 dígitos.', el.pedidoCpf);
+    if (!logradouro) return avisar('Informe o logradouro.', el.pedidoLogradouro);
+    if (!/^\d+$/.test(numero)) return avisar('Informe o número do endereço, só com dígitos.', el.pedidoNumero);
+    if (!bairro) return avisar('Informe o bairro.', el.pedidoBairro);
+    if (!cidade) return avisar('Informe a cidade.', el.pedidoCidade);
+    if (!/^[A-Z]{2}$/.test(estado)) return avisar('Informe a sigla do estado, com 2 letras.', el.pedidoEstado);
 
+    document.getElementById('pedido-pagamento-erro').textContent = '';
+    mostrarVista('pagamento');
+  }
+
+  // Tela de pagamento: envia o pedido ao servidor
+  async function confirmarPedido() {
+    const erro = document.getElementById('pedido-pagamento-erro');
+    const botao = document.getElementById('pedido-pagamento-confirmar');
+    erro.textContent = '';
+
+    const escolhida = document.querySelector('input[name="pagamento"]:checked');
+    if (!escolhida) {
+      erro.textContent = 'Escolha a forma de pagamento.';
+      return;
+    }
+    const pagamento = escolhida.value;
+
+    botao.disabled = true;
+    botao.textContent = 'Enviando…';
+
+    let codPedido;
     try {
-      const codPedido = await registrarImpressao(nome, email, telefone, cpf, logradouro, Number(numero), bairro, cidade, estado);
-
-      const qtd = state.files.length;
-      const copias = state.copies;
-      el.pedidoSucessoTexto.textContent =
-        `Seu pedido de ${state.categoria.nome} (#${codPedido}) foi enviado à papelaria: ` +
-        `${qtd} ${qtd === 1 ? 'arquivo' : 'arquivos'}, ` +
-        `${copias} ${copias === 1 ? 'cópia' : 'cópias'} de cada. ` +
-        'Guarde esse número para acompanhar a sua impressão.';
-      mostrarVista('sucesso');
-      el.btnFechar.focus();
-
-      pedidoAvaliadoId = codPedido;
-      el.pedidoAvaliacao.reset();
-      el.pedidoAvaliacaoNota.disabled = false;
-      el.pedidoAvaliacaoComentario.disabled = false;
-      el.btnAvaliacaoEnviar.disabled = false;
-      el.btnAvaliacaoEnviar.textContent = 'Enviar avaliação';
-      el.pedidoAvaliacaoErro.textContent = '';
+      codPedido = await registrarImpressao(
+        el.pedidoNome.value.trim(),
+        el.pedidoEmail.value.trim(),
+        el.pedidoTelefone.value.trim(),
+        el.pedidoCpf.value.trim(),
+        el.pedidoLogradouro.value.trim(),
+        el.pedidoNumero.value.trim(),
+        el.pedidoBairro.value.trim(),
+        el.pedidoCidade.value.trim(),
+        el.pedidoEstado.value.trim(),
+        pagamento
+      );
     } catch (err) {
       console.error('Erro ao enviar o pedido:', err);
-      el.pedidoErro.textContent = 'Não foi possível enviar o pedido à papelaria. Tente novamente.';
-    } finally {
-      el.btnEnviar.disabled = false;
-      el.btnEnviar.textContent = 'Enviar pedido';
+      erro.textContent = 'Não foi possível enviar o pedido: ' + err.message;
+      botao.disabled = false;
+      botao.textContent = 'Confirmar pedido';
+      return;
+    }
+
+    botao.disabled = false;
+    botao.textContent = 'Confirmar pedido';
+
+    // Pedido gravado: mostra a confirmação
+    const qtd = state.files.length;
+    const copias = state.copies;
+    el.pedidoSucessoTexto.textContent =
+      `Seu pedido de ${state.categoria.nome} (#${codPedido}) foi enviado à papelaria: ` +
+      `${qtd} ${qtd === 1 ? 'arquivo' : 'arquivos'}, ` +
+      `${copias} ${copias === 1 ? 'cópia' : 'cópias'} de cada. ` +
+      'Guarde esse número para acompanhar a sua impressão.';
+
+    // Prepara a avaliação do pedido
+    pedidoAvaliadoId = codPedido;
+    el.pedidoAvaliacao.reset();
+    el.pedidoAvaliacaoNota.disabled = false;
+    el.pedidoAvaliacaoComentario.disabled = false;
+    el.btnAvaliacaoEnviar.disabled = false;
+    el.btnAvaliacaoEnviar.textContent = 'Enviar avaliação';
+    el.pedidoAvaliacaoErro.style.color = '';
+    el.pedidoAvaliacaoErro.textContent = '';
+
+    mostrarVista('sucesso');
+    el.btnFechar.focus();
+
+    if (pagamento === 'online') {
+      el.pedidoSucessoTexto.textContent += ' Pague agora pelo QR Code Pix abaixo.';
+      carregarPix(codPedido);
+    } else {
+      el.pedidoSucessoTexto.textContent += ' O pagamento será feito na entrega.';
+      esconderPix();
     }
   }
 
@@ -737,6 +759,88 @@
       el.pedidoAvaliacaoErro.textContent = err.message;
       el.btnAvaliacaoEnviar.disabled = false;
       el.btnAvaliacaoEnviar.textContent = 'Enviar avaliação';
+    }
+  }
+
+    
+  function esconderPix() {
+    const caixa = document.getElementById('pedido-pix');
+    if (caixa) {
+      caixa.hidden = true;
+      caixa.style.display = 'none';
+    }
+  }
+
+ 
+  // Cria a caixa do Pix sozinha, então não depende do HTML.
+  async function carregarPix(codPedido) {
+    let caixa = document.getElementById('pedido-pix');
+    if (!caixa) {
+      caixa = document.createElement('div');
+      caixa.id = 'pedido-pix';
+      el.pedidoSucessoTexto.insertAdjacentElement('afterend', caixa);
+    }
+
+    caixa.hidden = false;
+    caixa.style.cssText =
+      'display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;' +
+      'border:1px solid #ebe8df;border-radius:6px;background:#ffffff;';
+    caixa.innerHTML = '';
+
+    const criar = (tag, texto, estilo) => {
+      const item = document.createElement(tag);
+      if (texto) item.textContent = texto;
+      if (estilo) item.style.cssText = estilo;
+      caixa.appendChild(item);
+      return item;
+    };
+
+    criar('p', 'Pague com Pix', 'margin:0;font-size:14px;font-weight:700;color:#1d5c4f;');
+    const status = criar('p', 'Gerando o QR Code…', 'margin:0;font-size:13px;color:#77736a;');
+
+    try {
+      const resposta = await fetch('/api/pix/' + codPedido);
+      const pix = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) throw new Error(pix.erro || 'status ' + resposta.status);
+
+      status.remove();
+
+      const imagem = document.createElement('img');
+      imagem.alt = 'QR Code do Pix';
+      imagem.width = 220;
+      imagem.height = 220;
+      imagem.src = pix.qrcode;
+      caixa.appendChild(imagem);
+
+      criar('p',
+        pix.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+        'margin:0;font-size:20px;font-weight:700;color:#1a1a1a;');
+
+      const codigo = criar('textarea', '',
+        'box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #ebe8df;' +
+        'border-radius:6px;background:#f7f5ee;font-family:monospace;font-size:11px;' +
+        'color:#555555;resize:none;');
+      codigo.rows = 3;
+      codigo.readOnly = true;
+      codigo.value = pix.copiaECola;
+
+      const botao = criar('button', 'Copiar código Pix',
+        'padding:10px 18px;border:1px solid #ebe8df;border-radius:6px;background:#ffffff;' +
+        'color:#333333;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;');
+      botao.type = 'button';
+      botao.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pix.copiaECola);
+          botao.textContent = 'Código copiado!';
+        } catch (_) {
+          codigo.select();
+          botao.textContent = 'Selecionado: copie com Ctrl+C';
+        }
+      });
+    } catch (err) {
+      console.error('Erro ao gerar o Pix:', err);
+      status.textContent = 'Não foi possível gerar o QR Code de pagamento: ' + err.message;
+      status.style.color = '#c0392b';
     }
   }
 
@@ -837,7 +941,10 @@
     });
 
     el.btnPrint.addEventListener('click', abrirPedido);
-    el.pedidoForm.addEventListener('submit', enviarPedido);
+    el.pedidoForm.addEventListener('submit', continuarParaPagamento);
+    document.getElementById('pedido-pagamento-confirmar').addEventListener('click', confirmarPedido);
+    document.getElementById('pedido-pagamento-voltar').addEventListener('click', () => mostrarVista('dados'));
+    document.getElementById('pedido-pagamento-cancelar').addEventListener('click', () => el.dialog.close());
     el.pedidoAvaliacao.addEventListener('submit', enviarAvaliacao);
     el.btnCancelar.addEventListener('click', () => el.dialog.close());
     el.btnServicosCancelar.addEventListener('click', () => el.dialog.close());
