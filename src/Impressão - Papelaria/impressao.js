@@ -492,8 +492,43 @@
 
   // ---------- Pedido ----------
 
-  // Envia o pedido ao servidor e devolve o número do pedido
-    async function registrarImpressao(nome, email, telefone, cpf, logradouro, numero, bairro, cidade, estado, pagamento) {
+  function mostrarVista(vista) {
+    el.pedidoServicos.hidden = vista !== 'servicos';
+    el.pedidoForm.hidden = vista !== 'dados';
+    document.getElementById('pedido-pagamento').hidden = vista !== 'pagamento';
+    document.getElementById('pedido-pix-etapa').hidden = vista !== 'pix';
+    el.pedidoSucesso.hidden = vista !== 'sucesso';
+  }
+
+  function finalizarTelaSucesso(codPedido, pagamento) {
+    const qtd = state.files.length;
+    const copias = state.copies;
+    el.pedidoSucessoTexto.textContent =
+      `Seu pedido de ${state.categoria.nome} (#${codPedido}) foi enviado à papelaria: ` +
+      `${qtd} ${qtd === 1 ? 'arquivo' : 'arquivos'}, ` +
+      `${copias} ${copias === 1 ? 'cópia' : 'cópias'} de cada. ` +
+      'Guarde esse número para acompanhar a sua impressão.';
+
+    if (pagamento === 'online') {
+      el.pedidoSucessoTexto.textContent += ' Pagamento Pix confirmado.';
+    } else {
+      el.pedidoSucessoTexto.textContent += ' O pagamento será feito na entrega.';
+    }
+
+    pedidoAvaliadoId = codPedido;
+    el.pedidoAvaliacao.reset();
+    el.pedidoAvaliacaoNota.disabled = false;
+    el.pedidoAvaliacaoComentario.disabled = false;
+    el.btnAvaliacaoEnviar.disabled = false;
+    el.btnAvaliacaoEnviar.textContent = 'Enviar avaliação';
+    el.pedidoAvaliacaoErro.style.color = '';
+    el.pedidoAvaliacaoErro.textContent = '';
+
+    mostrarVista('sucesso');
+    el.btnFechar.focus();
+  }
+
+  async function registrarImpressao(nome, email, telefone, cpf, logradouro, numero, bairro, cidade, estado, pagamento) {
     const arquivos = await Promise.all(state.files.map(async (f) => ({
       nome_documento: f.file.name,
       paginas: f.paginas,
@@ -536,16 +571,6 @@
     return dados.cod_pedido;
   }
 
-
-   // Mostra uma das telas do diálogo: 'servicos', 'dados', 'pagamento' ou 'sucesso'
-  function mostrarVista(vista) {
-    el.pedidoServicos.hidden = vista !== 'servicos';
-    el.pedidoForm.hidden = vista !== 'dados';
-    document.getElementById('pedido-pagamento').hidden = vista !== 'pagamento';
-    el.pedidoSucesso.hidden = vista !== 'sucesso';
-  }
-
-  // Busca no servidor os serviços que a papelaria oferece
   async function carregarServicos() {
     el.servicosErro.textContent = '';
     el.listaServicos.innerHTML = '';
@@ -585,7 +610,6 @@
     el.pedidoNome.focus();
   }
 
-  // Clique em "Imprimir agora": abre a escolha do serviço
   function abrirPedido() {
     el.printAlert.textContent = '';
     if (ocupado) return;
@@ -604,8 +628,6 @@
     carregarServicos();
   }
 
-  
-    // Tela de dados: valida os dados do cliente e segue para a forma de pagamento
   function continuarParaPagamento(e) {
     e.preventDefault();
     el.pedidoErro.textContent = '';
@@ -644,25 +666,71 @@
     mostrarVista('pagamento');
   }
 
-  // Tela de pagamento: envia o pedido ao servidor
-  async function confirmarPedido() {
-    const erro = document.getElementById('pedido-pagamento-erro');
-    const botao = document.getElementById('pedido-pagamento-confirmar');
-    erro.textContent = '';
+  async function abrirEtapaPix() {
+    const erroPagamento = document.getElementById('pedido-pagamento-erro');
+    const botaoConfirmar = document.getElementById('pedido-pagamento-confirmar');
+    const status = document.getElementById('pedido-pix-status');
+    const img = document.getElementById('pedido-pix-img');
+    const valorEl = document.getElementById('pedido-pix-valor');
+    const codigoEl = document.getElementById('pedido-pix-codigo');
+    const copiarBtn = document.getElementById('pedido-pix-copiar');
+    const pixErro = document.getElementById('pedido-pix-erro');
+    const confirmarPixBtn = document.getElementById('pedido-pix-confirmar');
 
-    const escolhida = document.querySelector('input[name="pagamento"]:checked');
-    if (!escolhida) {
-      erro.textContent = 'Escolha a forma de pagamento.';
-      return;
-    }
-    const pagamento = escolhida.value;
+    erroPagamento.textContent = '';
+    pixErro.textContent = '';
+    status.textContent = 'Gerando o QR Code…';
+    status.style.color = '#77736a';
+    status.hidden = false;
+    img.hidden = true;
+    valorEl.hidden = true;
+    codigoEl.hidden = true;
+    copiarBtn.hidden = true;
+    confirmarPixBtn.disabled = true;
 
-    botao.disabled = true;
-    botao.textContent = 'Enviando…';
+    mostrarVista('pix');
 
-    let codPedido;
+    botaoConfirmar.disabled = true;
+    botaoConfirmar.textContent = 'Gerando Pix…';
+
     try {
-      codPedido = await registrarImpressao(
+      const resposta = await fetch('/api/pix/gerar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ valor: calcularPreco() })
+      });
+      const pix = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) throw new Error(pix.erro || 'status ' + resposta.status);
+
+      status.hidden = true;
+      img.src = pix.qrcode;
+      img.hidden = false;
+      valorEl.textContent = Number(pix.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      valorEl.hidden = false;
+      codigoEl.value = pix.copiaECola;
+      codigoEl.hidden = false;
+      copiarBtn.textContent = 'Copiar código Pix';
+      copiarBtn.hidden = false;
+      confirmarPixBtn.disabled = false;
+    } catch (err) {
+      console.error('Erro ao gerar o Pix:', err);
+      status.textContent = 'Não foi possível gerar o QR Code: ' + err.message;
+      status.style.color = '#c0392b';
+      status.hidden = false;
+    } finally {
+      botaoConfirmar.disabled = false;
+      botaoConfirmar.textContent = 'Confirmar pedido';
+    }
+  }
+
+  async function enviarPedidoParaBanco(pagamento, botao, erroEl) {
+    botao.disabled = true;
+    const textoOriginal = botao.textContent;
+    botao.textContent = 'Enviando…';
+    erroEl.textContent = '';
+
+    try {
+      const codPedido = await registrarImpressao(
         el.pedidoNome.value.trim(),
         el.pedidoEmail.value.trim(),
         el.pedidoTelefone.value.trim(),
@@ -674,46 +742,41 @@
         el.pedidoEstado.value.trim(),
         pagamento
       );
+
+      botao.disabled = false;
+      botao.textContent = textoOriginal;
+      finalizarTelaSucesso(codPedido, pagamento);
     } catch (err) {
       console.error('Erro ao enviar o pedido:', err);
-      erro.textContent = 'Não foi possível enviar o pedido: ' + err.message;
+      erroEl.textContent = 'Não foi possível confirmar o pedido: ' + err.message;
       botao.disabled = false;
-      botao.textContent = 'Confirmar pedido';
+      botao.textContent = textoOriginal;
+    }
+  }
+
+  async function confirmarPedido() {
+    const erro = document.getElementById('pedido-pagamento-erro');
+    const botao = document.getElementById('pedido-pagamento-confirmar');
+    erro.textContent = '';
+
+    const escolhida = document.querySelector('input[name="pagamento"]:checked');
+    if (!escolhida) {
+      erro.textContent = 'Escolha a forma de pagamento.';
       return;
     }
 
-    botao.disabled = false;
-    botao.textContent = 'Confirmar pedido';
-
-    // Pedido gravado: mostra a confirmação
-    const qtd = state.files.length;
-    const copias = state.copies;
-    el.pedidoSucessoTexto.textContent =
-      `Seu pedido de ${state.categoria.nome} (#${codPedido}) foi enviado à papelaria: ` +
-      `${qtd} ${qtd === 1 ? 'arquivo' : 'arquivos'}, ` +
-      `${copias} ${copias === 1 ? 'cópia' : 'cópias'} de cada. ` +
-      'Guarde esse número para acompanhar a sua impressão.';
-
-    // Prepara a avaliação do pedido
-    pedidoAvaliadoId = codPedido;
-    el.pedidoAvaliacao.reset();
-    el.pedidoAvaliacaoNota.disabled = false;
-    el.pedidoAvaliacaoComentario.disabled = false;
-    el.btnAvaliacaoEnviar.disabled = false;
-    el.btnAvaliacaoEnviar.textContent = 'Enviar avaliação';
-    el.pedidoAvaliacaoErro.style.color = '';
-    el.pedidoAvaliacaoErro.textContent = '';
-
-    mostrarVista('sucesso');
-    el.btnFechar.focus();
-
-    if (pagamento === 'online') {
-      el.pedidoSucessoTexto.textContent += ' Pague agora pelo QR Code Pix abaixo.';
-      carregarPix(codPedido);
-    } else {
-      el.pedidoSucessoTexto.textContent += ' O pagamento será feito na entrega.';
-      esconderPix();
+    if (escolhida.value === 'online') {
+      await abrirEtapaPix();
+      return;
     }
+
+    await enviarPedidoParaBanco('entrega', botao, erro);
+  }
+
+  async function confirmarPagamentoPix() {
+    const botao = document.getElementById('pedido-pix-confirmar');
+    const erro = document.getElementById('pedido-pix-erro');
+    await enviarPedidoParaBanco('online', botao, erro);
   }
 
   async function enviarAvaliacao(e) {
@@ -759,88 +822,6 @@
       el.pedidoAvaliacaoErro.textContent = err.message;
       el.btnAvaliacaoEnviar.disabled = false;
       el.btnAvaliacaoEnviar.textContent = 'Enviar avaliação';
-    }
-  }
-
-    
-  function esconderPix() {
-    const caixa = document.getElementById('pedido-pix');
-    if (caixa) {
-      caixa.hidden = true;
-      caixa.style.display = 'none';
-    }
-  }
-
- 
-  // Cria a caixa do Pix sozinha, então não depende do HTML.
-  async function carregarPix(codPedido) {
-    let caixa = document.getElementById('pedido-pix');
-    if (!caixa) {
-      caixa = document.createElement('div');
-      caixa.id = 'pedido-pix';
-      el.pedidoSucessoTexto.insertAdjacentElement('afterend', caixa);
-    }
-
-    caixa.hidden = false;
-    caixa.style.cssText =
-      'display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;' +
-      'border:1px solid #ebe8df;border-radius:6px;background:#ffffff;';
-    caixa.innerHTML = '';
-
-    const criar = (tag, texto, estilo) => {
-      const item = document.createElement(tag);
-      if (texto) item.textContent = texto;
-      if (estilo) item.style.cssText = estilo;
-      caixa.appendChild(item);
-      return item;
-    };
-
-    criar('p', 'Pague com Pix', 'margin:0;font-size:14px;font-weight:700;color:#1d5c4f;');
-    const status = criar('p', 'Gerando o QR Code…', 'margin:0;font-size:13px;color:#77736a;');
-
-    try {
-      const resposta = await fetch('/api/pix/' + codPedido);
-      const pix = await resposta.json().catch(() => ({}));
-      if (!resposta.ok) throw new Error(pix.erro || 'status ' + resposta.status);
-
-      status.remove();
-
-      const imagem = document.createElement('img');
-      imagem.alt = 'QR Code do Pix';
-      imagem.width = 220;
-      imagem.height = 220;
-      imagem.src = pix.qrcode;
-      caixa.appendChild(imagem);
-
-      criar('p',
-        pix.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-        'margin:0;font-size:20px;font-weight:700;color:#1a1a1a;');
-
-      const codigo = criar('textarea', '',
-        'box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #ebe8df;' +
-        'border-radius:6px;background:#f7f5ee;font-family:monospace;font-size:11px;' +
-        'color:#555555;resize:none;');
-      codigo.rows = 3;
-      codigo.readOnly = true;
-      codigo.value = pix.copiaECola;
-
-      const botao = criar('button', 'Copiar código Pix',
-        'padding:10px 18px;border:1px solid #ebe8df;border-radius:6px;background:#ffffff;' +
-        'color:#333333;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;');
-      botao.type = 'button';
-      botao.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(pix.copiaECola);
-          botao.textContent = 'Código copiado!';
-        } catch (_) {
-          codigo.select();
-          botao.textContent = 'Selecionado: copie com Ctrl+C';
-        }
-      });
-    } catch (err) {
-      console.error('Erro ao gerar o Pix:', err);
-      status.textContent = 'Não foi possível gerar o QR Code de pagamento: ' + err.message;
-      status.style.color = '#c0392b';
     }
   }
 
@@ -945,6 +926,21 @@
     document.getElementById('pedido-pagamento-confirmar').addEventListener('click', confirmarPedido);
     document.getElementById('pedido-pagamento-voltar').addEventListener('click', () => mostrarVista('dados'));
     document.getElementById('pedido-pagamento-cancelar').addEventListener('click', () => el.dialog.close());
+
+    document.getElementById('pedido-pix-confirmar').addEventListener('click', confirmarPagamentoPix);
+    document.getElementById('pedido-pix-voltar').addEventListener('click', () => mostrarVista('pagamento'));
+    document.getElementById('pedido-pix-cancelar').addEventListener('click', () => el.dialog.close());
+    document.getElementById('pedido-pix-copiar').addEventListener('click', async () => {
+      const codigoEl = document.getElementById('pedido-pix-codigo');
+      const copiarBtn = document.getElementById('pedido-pix-copiar');
+      try {
+        await navigator.clipboard.writeText(codigoEl.value);
+        copiarBtn.textContent = 'Código copiado!';
+      } catch (_) {
+        codigoEl.select();
+        copiarBtn.textContent = 'Selecionado: copie com Ctrl+C';
+      }
+    });
     el.pedidoAvaliacao.addEventListener('submit', enviarAvaliacao);
     el.btnCancelar.addEventListener('click', () => el.dialog.close());
     el.btnServicosCancelar.addEventListener('click', () => el.dialog.close());

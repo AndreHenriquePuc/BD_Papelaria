@@ -396,7 +396,7 @@
       </div>
     </form>
 
-        <div class="pedido-dialog__vista-pagamento" id="pedido-pagamento" hidden>
+      <div class="pedido-dialog__vista-pagamento" id="pedido-pagamento" hidden>
       <div class="pedido-dialog__head">
         <span class="pedido-dialog__badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
@@ -432,6 +432,34 @@
         <button type="button" class="pedido-dialog__btn" id="pedido-pagamento-confirmar">Confirmar pedido</button>
       </div>
     </div>
+
+    <div class="pedido-dialog__vista-pagamento" id="pedido-pix-etapa" hidden>
+      <div class="pedido-dialog__head">
+        <span class="pedido-dialog__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>
+        </span>
+        <div>
+          <h2 class="pedido-dialog__title">Pagamento via Pix</h2>
+          <p class="pedido-dialog__text">Escaneie o QR Code ou copie o código e confirme após pagar.</p>
+        </div>
+      </div>
+
+      <div id="pedido-pix-box" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border:1px solid #ebe8df;border-radius:6px;background:#ffffff;">
+        <p id="pedido-pix-status" style="margin:0;font-size:13px;color:#77736a;">Gerando o QR Code…</p>
+        <img id="pedido-pix-img" alt="QR Code do Pix" width="220" height="220" hidden>
+        <p id="pedido-pix-valor" style="margin:0;font-size:20px;font-weight:700;color:#1a1a1a;" hidden></p>
+        <textarea id="pedido-pix-codigo" rows="3" readonly hidden style="box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #ebe8df;border-radius:6px;background:#f7f5ee;font-family:monospace;font-size:11px;color:#555555;resize:none;"></textarea>
+        <button type="button" id="pedido-pix-copiar" hidden style="padding:10px 18px;border:1px solid #ebe8df;border-radius:6px;background:#ffffff;color:#333333;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Copiar código Pix</button>
+      </div>
+
+      <p class="pedido-dialog__erro" id="pedido-pix-erro" role="alert"></p>
+
+      <div class="pedido-dialog__acoes">
+        <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-pix-voltar">Voltar</button>
+        <button type="button" class="pedido-dialog__btn pedido-dialog__btn--sec" id="pedido-pix-cancelar">Cancelar</button>
+        <button type="button" class="pedido-dialog__btn" id="pedido-pix-confirmar">Já paguei / Confirmar pedido</button>
+      </div>
+    </div> 
 
     <div class="pedido-dialog__sucesso" id="pedido-sucesso" hidden>
       <div class="pedido-dialog__head">

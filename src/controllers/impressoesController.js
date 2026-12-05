@@ -1,13 +1,17 @@
 const db = require('../db/conexao');
 const { lerDetalhes, salvarDetalhes } = require('../services/detalhesService');
 const { salvarArquivosPedido, encontrarArquivo } = require('../services/arquivosService');
+const { enviarEmailConfirmacaoPedido } = require('../services/emailService');
 const { formatarTelefone } = require('../utils/formatadores');
+
 
 const MAX_ARQUIVOS = 10;
 
 exports.criar = async (req, res) => {
   const b = req.body;
   const nome = String(b.nome_cliente || '').trim().slice(0, 100);
+  const emailCliente = String(b.email_cliente || '').trim().slice(0, 100);
+  const pagamento = b.pagamento === 'online' ? 'online' : 'entrega';
   const telefone = formatarTelefone(b.telefone_cliente);
   const cpfLimpo = String(b.cpf || '').replace(/\D/g, '').slice(0, 11);
   const cpfFormatado = cpfLimpo.length === 11 ? `${cpfLimpo.slice(0, 3)}.${cpfLimpo.slice(3, 6)}.${cpfLimpo.slice(6, 9)}-${cpfLimpo.slice(9)}` : '';
@@ -56,9 +60,14 @@ exports.criar = async (req, res) => {
       await conexao.query('INSERT INTO Telefone (Telefone, fk_Cliente_cod_cliente) VALUES (?, ?)', [telefone, codCliente]);
     }
 
+    const statusPagamento = pagamento === 'online' ? 'recebido' : 'pendente';
+
     const [linhasPedido] = await conexao.query('SELECT COALESCE(MAX(cod_pedido), 0) + 1 AS proximo FROM Pedido FOR UPDATE');
     codPedido = Number(linhasPedido[0].proximo);
-    await conexao.query(`INSERT INTO Pedido (cod_pedido, data_hora, status_pagamento, valor_total, descricao, fk_Papelaria_CNPJ, fk_Cliente_cod_cliente) VALUES (?, NOW(), 'pendente', ?, ?, ?, ?)`, [codPedido, valorCalculado, descricao, process.env.PAPELARIA_CNPJ, codCliente]);
+    await conexao.query(
+      `INSERT INTO Pedido (cod_pedido, data_hora, status_pagamento, valor_total, descricao, fk_Papelaria_CNPJ, fk_Cliente_cod_cliente) VALUES (?, NOW(), ?, ?, ?, ?, ?)`,
+      [codPedido, statusPagamento, valorCalculado, descricao, process.env.PAPELARIA_CNPJ, codCliente]
+    );
 
     const [linhasItem] = await conexao.query('SELECT COALESCE(MAX(cod_item), 0) + 1 AS proximo FROM Item_Pedido FOR UPDATE');
     let codItem = Number(linhasItem[0].proximo);
@@ -69,8 +78,25 @@ exports.criar = async (req, res) => {
   } catch (err) { await conexao.rollback(); console.error(err); return res.status(500).json({ erro: 'Erro ao salvar impressão' }); }
   finally { conexao.release(); }
 
-  await salvarDetalhes(codPedido, { nome_cliente: nome, email_cliente: String(b.email_cliente || '').slice(0, 100), telefone_cliente: telefone, cpf: cpfFormatado, logradouro, numero, bairro, cidade, estado, arquivos: listaArquivos, tamanho_papel: String(b.tamanho_papel || 'A4').slice(0, 20), orientacao: String(b.orientacao || 'Retrato').slice(0, 20), margem_mm: b.margem_mm ?? 10, escala: b.escala || 100 }).catch((err) => console.error(err));
+  await salvarDetalhes(codPedido, { nome_cliente: nome, email_cliente: emailCliente, telefone_cliente: telefone, cpf: cpfFormatado, logradouro, numero, bairro, cidade, estado, arquivos: listaArquivos, tamanho_papel: String(b.tamanho_papel || 'A4').slice(0, 20), orientacao: String(b.orientacao || 'Retrato').slice(0, 20), margem_mm: b.margem_mm ?? 10, escala: b.escala || 100 }).catch((err) => console.error(err));
   await salvarArquivosPedido(codPedido, listaArquivos).catch((err) => console.error('Erro ao salvar arquivos:', err));
+
+  if (emailCliente) {
+    try {
+      await enviarEmailConfirmacaoPedido({
+        para: emailCliente,
+        nomeCliente: nome,
+        codPedido,
+        valorTotal: valorCalculado,
+        pagamento,
+        qtdArquivos: listaArquivos.length,
+        copias: quantidade,
+      });
+    } catch (errEmail) {
+      console.error('Pedido salvo, mas falha ao enviar e-mail:', errEmail.message);
+    }
+  }
+
   res.status(201).json({ cod_pedido: codPedido });
 };
 
