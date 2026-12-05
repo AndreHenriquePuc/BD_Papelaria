@@ -4,12 +4,12 @@ const inputSenha = document.getElementById('senha');
 const erro = document.getElementById('erro');
 const olho = document.querySelector('.olho');
 
-// Mostrar / ocultar senha
+
 olho.addEventListener('click', () => {
     inputSenha.type = inputSenha.type === 'password' ? 'text' : 'password';
 });
 
-// Login (a senha é conferida no servidor)
+
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -37,7 +37,7 @@ form.addEventListener('submit', async (e) => {
     }
 });
 
-// Esconde o erro ao digitar novamente
+
 [inputEmail, inputSenha].forEach((el) =>
     el.addEventListener('input', () => (erro.hidden = true))
 );

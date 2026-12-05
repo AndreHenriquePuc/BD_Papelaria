@@ -5,7 +5,7 @@ const db = require('./db/conexao');
 const QRCode = require('qrcode');
 const { gerarCopiaECola } = require('./pix');
 
-// QR Code de pagamento (Pix) de um pedido, com o valor gravado em Pedido.valor_total
+
 app.get('/api/pix/:codPedido', async (req, res) => {
   const { PIX_CHAVE, PIX_NOME, PIX_CIDADE } = process.env;
   if (!PIX_CHAVE || !PIX_NOME || !PIX_CIDADE) {
@@ -55,7 +55,7 @@ app.get('/api/pix/:codPedido', async (req, res) => {
 
 const porta = process.env.PORT || 4000;
 
-// Gera QR Code Pix antes de criar o pedido definitivo no banco
+
 app.post('/api/pix/gerar', async (req, res) => {
   const { PIX_CHAVE, PIX_NOME, PIX_CIDADE } = process.env;
   if (!PIX_CHAVE || !PIX_NOME || !PIX_CIDADE) {

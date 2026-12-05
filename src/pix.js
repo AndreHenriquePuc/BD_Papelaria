@@ -1,5 +1,3 @@
-// Gera o código "Pix copia e cola" (BR Code estático) de uma cobrança
-
 function campo(id, valor) {
   const texto = String(valor);
   return id + String(texto.length).padStart(2, '0') + texto;
@@ -14,7 +12,6 @@ function semAcento(texto) {
     .trim();
 }
 
-// Verificação (CRC16-CCITT) exigida pelo padrão do Pix
 function crc16(texto) {
   let crc = 0xFFFF;
   for (let i = 0; i < texto.length; i++) {

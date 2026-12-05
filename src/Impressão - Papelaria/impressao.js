@@ -12,7 +12,6 @@
   const VPX = 2;
   const STORAGE_KEY = 'impressao-prefs-v1';
 
-  // Tipos aceitos: extensão -> tipo de arquivo
   const TIPOS = {
     pdf: 'pdf',
     png: 'imagem', jpg: 'imagem', jpeg: 'imagem', webp: 'imagem', gif: 'imagem',
@@ -27,9 +26,9 @@
     color: 'color',
     accent: '#1f8a73',
     copies: 1,
-    files: [],      // { id, file, tipo, paginas, preview, urlObjeto }
-    selected: null, // id do arquivo mostrado na pré-visualização
-    categoria: null, // serviço escolhido: { id, nome }
+    files: [],      
+    selected: null, 
+    categoria: null, 
   };
 
   let proximoId = 1;
@@ -237,7 +236,7 @@
     if (save) savePrefs();
   }
 
-  // ---------- Arquivos ----------
+
 
   function setFileError(msg) { el.fileError.textContent = msg || ''; }
 
@@ -254,7 +253,7 @@
     return TIPOS[extensao(nome)] || null;
   }
 
-  // Imagem simples para tipos que o navegador não consegue mostrar
+ 
   function previaIndisponivel(ext) {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">' +
@@ -307,7 +306,7 @@
       return { id, file, tipo, paginas: 1, preview: url, urlObjeto: url };
     }
 
-    // Documentos (doc, docx, odt, txt): sem prévia e sem contagem de páginas
+   
     return { id, file, tipo, paginas: null, preview: previaIndisponivel(extensao(file.name)), urlObjeto: null };
   }
 
@@ -490,7 +489,7 @@
     update({ save: false });
   }
 
-  // ---------- Pedido ----------
+  
 
   function mostrarVista(vista) {
     el.pedidoServicos.hidden = vista !== 'servicos';
@@ -896,7 +895,7 @@
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => e.preventDefault());
 
-    // Máscara do telefone: (31) 99999-9999
+    
     el.pedidoTelefone.addEventListener('input', () => {
       const d = el.pedidoTelefone.value.replace(/\D/g, '').slice(0, 11);
       let t = d;
@@ -907,7 +906,7 @@
       el.pedidoTelefone.value = t;
     });
 
-    // Máscara do CPF: 999.999.999-99
+    
     el.pedidoCpf.addEventListener('input', () => {
       const d = el.pedidoCpf.value.replace(/\D/g, '').slice(0, 11);
       let cpf = d;
@@ -947,7 +946,7 @@
     el.btnVoltar.addEventListener('click', () => mostrarVista('servicos'));
     el.btnFechar.addEventListener('click', () => el.dialog.close());
 
-    // Depois de um pedido enviado, limpa os arquivos para não enviar o mesmo pedido duas vezes
+  
     el.dialog.addEventListener('close', () => {
       if (!el.pedidoSucesso.hidden) {
         el.pedidoNome.value = '';

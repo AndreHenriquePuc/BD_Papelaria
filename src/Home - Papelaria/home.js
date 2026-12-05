@@ -1,4 +1,4 @@
-// Prévia interativa: cada clique no chip troca orientação e cor da folha
+
 const sheet = document.getElementById('sheet');
 const chipText = document.getElementById('chipText');
 const chip = document.getElementById('chip');

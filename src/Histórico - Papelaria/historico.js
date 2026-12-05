@@ -19,7 +19,7 @@ const NOMES_STATUS = {
   concluido: "Concluído"
 };
 
-// Só entra quem fez login no servidor
+
 const token = sessionStorage.getItem("adminToken");
 if (!token) {
   window.location.href = PAGINA_LOGIN;
@@ -56,7 +56,7 @@ function criarLinha(i) {
   tr.dataset.date = data.toISOString();
 
   
-  // Pedido (número e serviço escolhido)
+  
   const tdPedido = document.createElement("td");
   const strong = document.createElement("strong");
   strong.textContent = "#" + i.cod_pedido;
@@ -68,19 +68,19 @@ function criarLinha(i) {
   }
   tr.appendChild(tdPedido);
 
-  // Data
+  
   tr.appendChild(criarCelula(
     data.toLocaleDateString("pt-BR"),
     data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
   ));
 
-  // Cliente
+ 
   tr.appendChild(criarCelula(
     i.nome_cliente || "Sem nome",
     [i.email_cliente, i.telefone_cliente].filter(Boolean).join(" · ")
   ));
 
-  // Arquivos com download
+  
   const tdArquivo = document.createElement("td");
   i.arquivos.forEach((a, indice) => {
     const bloco = document.createElement("div");
@@ -124,19 +124,19 @@ function criarLinha(i) {
   });
   tr.appendChild(tdArquivo);
 
-  // Configuração
+  
   tr.appendChild(criarCelula(
     i.tamanho_papel + " · " + i.orientacao + " · " + (i.colorida ? "Colorido" : "Preto e branco"),
     "Margem: " + i.margem_mm + " mm · Escala: " + i.escala + "%"
   ));
 
-  // Quantidade
+  
   tr.appendChild(criarCelula(
     i.copias + (i.copias === 1 ? " cópia" : " cópias"),
     i.arquivos.length > 1 ? "de cada arquivo" : ""
  ));
 
-  // Valor destacado
+  
   const tdValor = document.createElement("td");
   tdValor.className = "valor-pedido";
   tdValor.textContent = Number(i.valor_total || 0).toLocaleString("pt-BR", {
@@ -145,7 +145,7 @@ function criarLinha(i) {
   });
   tr.appendChild(tdValor);
 
-  // Status do pagamento com caixa de confirmação simples
+  
   const tdStatus = document.createElement("td");
   const controle = document.createElement("label");
   controle.className = "pagamento-controle";
