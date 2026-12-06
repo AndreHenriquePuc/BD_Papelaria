@@ -1,29 +1,35 @@
-const RESEND_API_URL = "https://api.resend.com/emails";
+const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 
 function temConfigEmail() {
-  return Boolean(process.env.RESEND_API_KEY);
+  return Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_USER);
 }
 
-async function enviarViaResend({ para, assunto, html }) {
+async function enviarViaBrevo({ para, nomeCliente, assunto, html }) {
   if (!temConfigEmail()) {
-    console.warn("RESEND_API_KEY não configurada no ambiente; pulando envio.");
+    console.warn("BREVO_API_KEY ou EMAIL_USER não configurados no ambiente.");
     throw new Error("O envio de e-mail não está configurado no servidor");
   }
 
-  const remetente =
-    process.env.EMAIL_FROM || "Papelaria <onboarding@resend.dev>";
-
-  const resposta = await fetch(RESEND_API_URL, {
+  const resposta = await fetch(BREVO_API_URL, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "api-key": process.env.BREVO_API_KEY,
       "Content-Type": "application/json",
+      Accept: "application/json",
     },
     body: JSON.stringify({
-      from: remetente,
-      to: Array.isArray(para) ? para : [para],
+      sender: {
+        name: "Papelaria",
+        email: process.env.EMAIL_USER,
+      },
+      to: [
+        {
+          email: para,
+          name: nomeCliente || "Cliente",
+        },
+      ],
       subject: assunto,
-      html,
+      htmlContent: html,
     }),
   });
 
@@ -56,8 +62,9 @@ async function enviarEmailConfirmacaoPedido({
       ? `R$ ${valorTotal.toFixed(2).replace(".", ",")}`
       : valorTotal || "A confirmar";
 
-  await enviarViaResend({
+  await enviarViaBrevo({
     para,
+    nomeCliente,
     assunto: `Confirmação do pedido #${codPedido}`,
     html: `
       <div style="font-family: Arial, sans-serif; color: #1a1a1a; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #ebe8df; border-radius: 8px;">
@@ -84,8 +91,9 @@ async function enviarEmailPedidoPronto({ para, nomeCliente, codPedido, arquivo }
     throw new Error("O envio de e-mail não está configurado no servidor");
   }
 
-  await enviarViaResend({
+  await enviarViaBrevo({
     para,
+    nomeCliente,
     assunto: `Pedido #${codPedido} pronto para retirada!`,
     html: `
       <div style="font-family: Arial, sans-serif; color: #1a1a1a; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #ebe8df; border-radius: 8px;">
