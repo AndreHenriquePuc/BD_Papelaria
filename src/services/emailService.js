@@ -1,76 +1,98 @@
-const nodemailer = require('nodemailer');
+const nodemailer = require("nodemailer");
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+function temConfigEmail() {
+  return Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS);
+}
+
+function criarTransporter() {
+  if (!temConfigEmail()) {
+    throw new Error("O envio de e-mail não está configurado no servidor");
+  }
+
+  return nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 587,
+    secure: false,
+    requireTLS: true,
+    connectionTimeout: 10000,
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+}
 
 async function enviarEmailConfirmacaoPedido({
   para,
   nomeCliente,
   codPedido,
+  arquivo,
   valorTotal,
-  pagamento,
-  qtdArquivos,
-  copias,
 }) {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.warn('E-mail não configurado no .env; pulando envio.');
-    return;
+  if (!para) {
+    return { enviado: false, motivo: "E-mail do cliente não informado" };
   }
 
-  const formaPagamento =
-    pagamento === 'online' ? 'Pix (confirmado)' : 'Pagamento na entrega';
+  if (!temConfigEmail()) {
+    console.warn("E-mail não configurado no ambiente; pulando envio.");
+    return { enviado: false, motivo: "E-mail não configurado no servidor" };
+  }
 
-  const valorFormatado = Number(valorTotal).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
+  const transporter = criarTransporter();
+  const valorFormatado =
+    typeof valorTotal === "number"
+      ? `R$ ${valorTotal.toFixed(2).replace(".", ",")}`
+      : valorTotal || "A confirmar";
 
   await transporter.sendMail({
     from: `"Papelaria" <${process.env.EMAIL_USER}>`,
     to: para,
-    subject: `Pedido #${codPedido} recebido com sucesso!`,
+    subject: `Confirmação do pedido #${codPedido}`,
     html: `
       <div style="font-family: Arial, sans-serif; color: #1a1a1a; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #ebe8df; border-radius: 8px;">
-        <h2 style="color: #1f8a73; margin-top: 0;">Pedido enviado!</h2>
-        <p>Olá, <strong>${nomeCliente}</strong>!</p>
-        <p>Recebemos o seu pedido de impressão <strong>#${codPedido}</strong> e ele já foi encaminhado para a papelaria.</p>
-        <ul style="background: #f7f5ee; padding: 14px 18px; border-radius: 6px; list-style: none;">
-          <li><strong>Número do pedido:</strong> #${codPedido}</li>
-          <li><strong>Arquivos:</strong> ${qtdArquivos}</li>
-          <li><strong>Cópias por arquivo:</strong> ${copias}</li>
-          <li><strong>Forma de pagamento:</strong> ${formaPagamento}</li>
-          <li><strong>Valor total:</strong> ${valorFormatado}</li>
-        </ul>
-        <p style="font-size: 13px; color: #77736a;">Guarde o número do pedido para acompanhar a sua impressão.</p>
+        <h2 style="color: #1f8a73; margin-top: 0;">Pedido recebido com sucesso!</h2>
+        <p>Olá, <strong>${nomeCliente || "Cliente"}</strong>!</p>
+        <p>Recebemos o seu pedido de impressão <strong>#${codPedido}</strong>.</p>
+        <p><strong>Arquivo:</strong> ${arquivo || "Não informado"}<br>
+        <strong>Valor total:</strong> ${valorFormatado}</p>
+        <p style="font-size: 13px; color: #77736a;">Acompanhe o status do seu pedido pela papelaria.</p>
       </div>
     `,
   });
+
+  return { enviado: true };
 }
 
-async function enviarEmailPedidoPronto({ para, nomeCliente, codPedido }) {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error('O envio de e-mail não está configurado no servidor');
+async function enviarEmailPedidoPronto({ para, nomeCliente, codPedido, arquivo }) {
+  if (!para) {
+    return { enviado: false, motivo: "E-mail do cliente não informado" };
   }
+
+  if (!temConfigEmail()) {
+    console.warn("E-mail não configurado no ambiente; pulando envio.");
+    throw new Error("O envio de e-mail não está configurado no servidor");
+  }
+
+  const transporter = criarTransporter();
 
   await transporter.sendMail({
     from: `"Papelaria" <${process.env.EMAIL_USER}>`,
     to: para,
-    subject: `Seu pedido #${codPedido} foi concluído!`,
+    subject: `Pedido #${codPedido} pronto para retirada!`,
     html: `
       <div style="font-family: Arial, sans-serif; color: #1a1a1a; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #ebe8df; border-radius: 8px;">
-        <h2 style="color: #1f8a73; margin-top: 0;">Seu pedido foi concluído!</h2>
-        <p>Olá, <strong>${nomeCliente}</strong>!</p>
-        <p>Boas notícias: o serviço do seu pedido de impressão <strong>#${codPedido}</strong> foi concluído e o pedido já está pronto para retirada na papelaria.</p>
-        <p>Não se esqueça de informar o número do pedido no momento da retirada.</p>
-        <p style="font-size: 13px; color: #77736a;">Aguardamos você na papelaria!</p>
+        <h2 style="color: #1f8a73; margin-top: 0;">Seu pedido está pronto!</h2>
+        <p>Olá, <strong>${nomeCliente || "Cliente"}</strong>!</p>
+        <p>A impressão do seu pedido <strong>#${codPedido}</strong> (${arquivo || "material solicitado"}) já foi concluída e está disponível para retirada no balcão da papelaria.</p>
+        <p style="font-size: 13px; color: #77736a;">Apresente o número do pedido no atendimento para retirar seu material.</p>
       </div>
     `,
   });
+
+  return { enviado: true };
 }
 
-module.exports = { enviarEmailConfirmacaoPedido, enviarEmailPedidoPronto };
+module.exports = {
+  enviarEmailConfirmacaoPedido,
+  enviarEmailPedidoPronto,
+};
