@@ -103,6 +103,32 @@
         </div>
       </form>
     </dialog>
+
+    <dialog id="conclusao-dialog" class="conclusao-dialog" aria-labelledby="conclusao-titulo">
+      <form id="conclusao-form" class="conclusao-dialog__conteudo">
+        <div class="conclusao-dialog__cabecalho">
+          <div>
+            <span class="conclusao-dialog__etiqueta">CONFIRMAÇÃO DA CONCLUSÃO</span>
+            <h2 id="conclusao-titulo">Confirmar conclusão</h2>
+          </div>
+          <button type="button" id="conclusao-fechar" class="conclusao-dialog__fechar" aria-label="Fechar">×</button>
+        </div>
+
+        <p id="conclusao-mensagem" class="conclusao-dialog__mensagem">
+          Deseja realmente confirmar a conclusão do pedido?
+        </p>
+
+        <label for="conclusao-mensagem-padrao" class="conclusao-dialog__rotulo">Mensagem padrão ao cliente</label>
+        <textarea id="conclusao-mensagem-padrao" class="conclusao-dialog__mensagem-padrao" readonly></textarea>
+
+        <p id="conclusao-erro" class="conclusao-dialog__erro" role="alert"></p>
+
+        <div class="conclusao-dialog__acoes">
+          <button type="button" id="conclusao-cancelar" class="conclusao-dialog__cancelar">Cancelar</button>
+          <button type="submit" id="conclusao-confirmar" class="conclusao-dialog__confirmar">Confirmar conclusão</button>
+        </div>
+      </form>
+    </dialog>
   </main>
   <script src="historico.js"></script>
 </body>

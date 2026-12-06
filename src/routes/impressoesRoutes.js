@@ -11,5 +11,6 @@ router.get('/impressoes/:codPedido/arquivo/:indice', verificarAdmin, impressoesC
 router.post('/impressoes/:codPedido/avaliacao', impressoesController.avaliar);
 router.get('/impressoes/:codPedido/entrega/novo', verificarAdmin, impressoesController.iniciarEntrega);
 router.post('/impressoes/:codPedido/entrega', verificarAdmin, impressoesController.validarEntrega);
+router.post('/impressoes/:codPedido/pronto', verificarAdmin, impressoesController.avisarPedidoPronto);
 
 module.exports = router;

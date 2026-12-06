@@ -20,7 +20,9 @@
     "tamanho_papel": "Carta",
     "orientacao": "Paisagem",
     "margem_mm": 10,
-    "escala": 100
+    "escala": 100,
+    "notificacao_conclusao_enviada": true,
+    "notificacao_conclusao_data": "2026-12-06T19:18:59.669Z"
   },
   "2": {
     "nome_cliente": "Thiago",
@@ -43,7 +45,9 @@
     "tamanho_papel": "Carta",
     "orientacao": "Paisagem",
     "margem_mm": 10,
-    "escala": 100
+    "escala": 100,
+    "notificacao_conclusao_enviada": true,
+    "notificacao_conclusao_data": "2026-12-06T19:06:11.780Z"
   },
   "3": {
     "nome_cliente": "Andre Dias",

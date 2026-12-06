@@ -52,4 +52,25 @@ async function enviarEmailConfirmacaoPedido({
   });
 }
 
-module.exports = { enviarEmailConfirmacaoPedido };
+async function enviarEmailPedidoPronto({ para, nomeCliente, codPedido }) {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    throw new Error('O envio de e-mail não está configurado no servidor');
+  }
+
+  await transporter.sendMail({
+    from: `"Papelaria" <${process.env.EMAIL_USER}>`,
+    to: para,
+    subject: `Seu pedido #${codPedido} foi concluído!`,
+    html: `
+      <div style="font-family: Arial, sans-serif; color: #1a1a1a; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #ebe8df; border-radius: 8px;">
+        <h2 style="color: #1f8a73; margin-top: 0;">Seu pedido foi concluído!</h2>
+        <p>Olá, <strong>${nomeCliente}</strong>!</p>
+        <p>Boas notícias: o serviço do seu pedido de impressão <strong>#${codPedido}</strong> foi concluído e o pedido já está pronto para retirada na papelaria.</p>
+        <p>Não se esqueça de informar o número do pedido no momento da retirada.</p>
+        <p style="font-size: 13px; color: #77736a;">Aguardamos você na papelaria!</p>
+      </div>
+    `,
+  });
+}
+
+module.exports = { enviarEmailConfirmacaoPedido, enviarEmailPedidoPronto };

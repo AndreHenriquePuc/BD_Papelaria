@@ -388,6 +388,145 @@ a {
   cursor: wait;
 }
 
+.pronto-botao {
+  display: block;
+  margin-top: 8px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  background: #148a7d;
+}
+
+.pronto-botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pronto-botao--enviado,
+.pronto-botao--enviado:disabled {
+  background: #e0eee8;
+  color: #17453b;
+  opacity: 1;
+  cursor: default;
+}
+
+/* Novas classes para a janela de conclusão */
+.conclusao-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 32px));
+  border: 1px solid #e9e4d9;
+  border-radius: 14px;
+  padding: 0;
+  color: #1f2a28;
+  box-shadow: 0 24px 70px rgba(23, 69, 59, 0.25);
+}
+
+.conclusao-dialog::backdrop {
+  background: rgba(23, 69, 59, 0.45);
+}
+
+.conclusao-dialog__conteudo {
+  padding: 22px;
+}
+
+.conclusao-dialog__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.conclusao-dialog__etiqueta {
+  color: #148a7d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.conclusao-dialog h2 {
+  margin-top: 4px;
+  color: #17453b;
+}
+
+.conclusao-dialog__fechar {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: #f6f2ea;
+  color: #17453b;
+  font-size: 22px;
+}
+
+.conclusao-dialog__mensagem {
+  margin: 8px 0 4px;
+  line-height: 1.5;
+}
+
+.conclusao-dialog__rotulo {
+  display: block;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #17453b;
+}
+
+.conclusao-dialog__mensagem-padrao {
+  width: 100%;
+  min-height: 150px;
+  margin-top: 6px;
+  resize: none;
+  border: 1px solid #d8d2c5;
+  border-radius: 8px;
+  padding: 12px;
+  background: #f8f6f1;
+  color: #1f2a28;
+  line-height: 1.45;
+}
+
+.conclusao-dialog__erro {
+  min-height: 20px;
+  margin-top: 6px;
+  color: #b33a32;
+  font-size: 12px;
+}
+
+.conclusao-dialog__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.conclusao-dialog__cancelar {
+  background: transparent;
+  color: #17453b;
+  border: 1px solid #d8d2c5;
+}
+
+.conclusao-dialog__confirmar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.entrega-acoes {
+  min-width: 210px;
+}
+
+.entrega-acoes > strong,
+.entrega-acoes > small,
+.entrega-acoes > button {
+  display: block;
+}
+
+.entrega-acoes > button {
+  margin-top: 8px;
+}
+
+.notificacao-enviada {
+  margin-top: 10px;
+}
+
 @media (max-width: 520px) {
   .entrega-dialog__dados {
     grid-template-columns: 1fr;

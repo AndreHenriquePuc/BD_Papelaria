@@ -1,7 +1,7 @@
 const db = require('../db/conexao');
 const { lerDetalhes, salvarDetalhes } = require('../services/detalhesService');
 const { salvarArquivosPedido, encontrarArquivo } = require('../services/arquivosService');
-const { enviarEmailConfirmacaoPedido } = require('../services/emailService');
+const { enviarEmailConfirmacaoPedido, enviarEmailPedidoPronto } = require('../services/emailService');
 const { formatarTelefone } = require('../utils/formatadores');
 
 
@@ -120,7 +120,7 @@ exports.listar = async (req, res) => {
     res.json(linhas.map((l) => {
       const info = detalhes[l.cod_pedido] || {};
       const arquivos = Array.isArray(info.arquivos) && info.arquivos.length ? info.arquivos : [{ nome_documento:l.descricao,paginas:info.paginas,tamanho_arquivo_mb:info.tamanho_arquivo_mb }];
-      return { cod_pedido:l.cod_pedido,data_hora:l.data_hora,status:l.status_pagamento,categoria:l.categoria||null,nome_cliente:info.nome_cliente||l.cliente_nome||null,email_cliente:info.email_cliente||null,telefone_cliente:l.telefones||null,cpf_cliente:l.cliente_cpf||info.cpf||null,logradouro:l.cliente_logradouro||info.logradouro||null,numero:l.cliente_numero||info.numero||null,bairro:l.cliente_bairro||info.bairro||null,cidade:l.cliente_cidade||info.cidade||null,estado:l.cliente_estado||info.estado||null,arquivos:arquivos.map((a)=>({nome_documento:a.nome_documento,paginas:a.paginas||null,tamanho_arquivo_mb:a.tamanho_arquivo_mb||null})),copias:l.quantidade,tamanho_papel:info.tamanho_papel||'A4',orientacao:info.orientacao||'Retrato',colorida:/color/i.test(l.servico_nome||''),margem_mm:info.margem_mm??10,escala:info.escala||100,valor_total:Number(l.valor_total)||0,avaliacao_nota:l.avaliacao_nota==null?null:Number(l.avaliacao_nota),avaliacao_comentario:l.avaliacao_comentario||null,entrega:l.entrega_codigo==null?null:{cod_entrega:Number(l.entrega_codigo),data_hora:l.entrega_data,recebido_por:l.entrega_recebido_por} };
+      return { cod_pedido:l.cod_pedido,data_hora:l.data_hora,status:l.status_pagamento,categoria:l.categoria||null,nome_cliente:info.nome_cliente||l.cliente_nome||null,email_cliente:info.email_cliente||null,telefone_cliente:l.telefones||null,cpf_cliente:l.cliente_cpf||info.cpf||null,logradouro:l.cliente_logradouro||info.logradouro||null,numero:l.cliente_numero||info.numero||null,bairro:l.cliente_bairro||info.bairro||null,cidade:l.cliente_cidade||info.cidade||null,estado:l.cliente_estado||info.estado||null,arquivos:arquivos.map((a)=>({nome_documento:a.nome_documento,paginas:a.paginas||null,tamanho_arquivo_mb:a.tamanho_arquivo_mb||null})),copias:l.quantidade,tamanho_papel:info.tamanho_papel||'A4',orientacao:info.orientacao||'Retrato',colorida:/color/i.test(l.servico_nome||''),margem_mm:info.margem_mm??10,escala:info.escala||100,valor_total:Number(l.valor_total)||0,avaliacao_nota:l.avaliacao_nota==null?null:Number(l.avaliacao_nota),avaliacao_comentario:l.avaliacao_comentario||null,notificacao_conclusao_enviada:info.notificacao_conclusao_enviada===true,notificacao_conclusao_data:info.notificacao_conclusao_data||null,entrega:l.entrega_codigo==null?null:{cod_entrega:Number(l.entrega_codigo),data_hora:l.entrega_data,recebido_por:l.entrega_recebido_por} };
     }));
   } catch (err) { console.error(err); res.status(500).json({ erro:'Erro ao buscar histórico' }); }
 };
@@ -130,3 +130,53 @@ exports.baixarArquivo = async (req,res) => { const codPedido=parseInt(req.params
 exports.avaliar = async (req,res) => { const codPedido=parseInt(req.params.codPedido,10),nota=Number(req.body.nota),comentario=String(req.body.comentario||'').trim().slice(0,255); if(!Number.isInteger(codPedido)||codPedido<1)return res.status(400).json({erro:'Pedido inválido'});if(!Number.isInteger(nota)||nota<0||nota>10)return res.status(400).json({erro:'A nota deve ser um número inteiro entre 0 e 10'});try{const [pedidos]=await db.query('SELECT cod_pedido FROM Pedido WHERE cod_pedido=?',[codPedido]);if(!pedidos.length)return res.status(404).json({erro:'Pedido não encontrado'});const [existentes]=await db.query('SELECT cod_avaliacao FROM Avaliacao WHERE fk_Pedido_cod_pedido=? LIMIT 1',[codPedido]);let codAvaliacao;if(existentes.length){codAvaliacao=existentes[0].cod_avaliacao;await db.query('UPDATE Avaliacao SET nota=?,comentario=? WHERE fk_Pedido_cod_pedido=?',[nota,comentario,codPedido]);}else{const [linhas]=await db.query('SELECT COALESCE(MAX(cod_avaliacao),0)+1 AS proximo FROM Avaliacao FOR UPDATE');codAvaliacao=Number(linhas[0].proximo);await db.query('INSERT INTO Avaliacao (cod_avaliacao,nota,comentario,fk_Pedido_cod_pedido) VALUES (?,?,?,?)',[codAvaliacao,nota,comentario,codPedido]);}res.status(201).json({cod_avaliacao:codAvaliacao,cod_pedido:codPedido,nota,comentario});}catch(err){console.error(err);res.status(500).json({erro:'Erro ao salvar avaliação'});} };
 exports.iniciarEntrega = async (req,res) => { const codPedido=parseInt(req.params.codPedido,10);if(!Number.isInteger(codPedido)||codPedido<1)return res.status(400).json({erro:'Pedido inválido'});try{const [pedidos]=await db.query('SELECT cod_pedido FROM Pedido WHERE cod_pedido=?',[codPedido]);if(!pedidos.length)return res.status(404).json({erro:'Pedido não encontrado'});const [existentes]=await db.query('SELECT cod_entrega FROM Entrega WHERE fk_Pedido_cod_pedido=? LIMIT 1',[codPedido]);if(existentes.length)return res.status(409).json({erro:'Este pedido já possui uma entrega validada',entrega:existentes[0]});const [linhas]=await db.query('SELECT COALESCE(MAX(cod_entrega),0)+1 AS proximo FROM Entrega');res.json({cod_entrega:Number(linhas[0].proximo),data_hora:new Date().toISOString(),cod_pedido:codPedido});}catch(err){console.error(err);res.status(500).json({erro:'Erro ao gerar os dados da entrega'});} };
 exports.validarEntrega = async (req,res) => { const codPedido=parseInt(req.params.codPedido,10),recebidoPor=String(req.body.recebido_por||'').trim().slice(0,100);if(!Number.isInteger(codPedido)||codPedido<1)return res.status(400).json({erro:'Pedido inválido'});if(!recebidoPor)return res.status(400).json({erro:'Informe o nome da pessoa que recebeu a entrega'});const conexao=await db.getConnection();try{await conexao.beginTransaction();const [pedidos]=await conexao.query('SELECT cod_pedido FROM Pedido WHERE cod_pedido=?',[codPedido]);if(!pedidos.length){await conexao.rollback();return res.status(404).json({erro:'Pedido não encontrado'});}const [existentes]=await conexao.query('SELECT cod_entrega FROM Entrega WHERE fk_Pedido_cod_pedido=? LIMIT 1',[codPedido]);if(existentes.length){await conexao.rollback();return res.status(409).json({erro:'Este pedido já possui uma entrega validada'});}const [linhas]=await conexao.query('SELECT COALESCE(MAX(cod_entrega),0)+1 AS proximo FROM Entrega FOR UPDATE');const codEntrega=Number(linhas[0].proximo);await conexao.query('INSERT INTO Entrega (cod_entrega,data_hora,recebido_por,fk_Pedido_cod_pedido) VALUES (?,NOW(),?,?)',[codEntrega,recebidoPor,codPedido]);const [entrega]=await conexao.query('SELECT cod_entrega,data_hora,recebido_por,fk_Pedido_cod_pedido FROM Entrega WHERE cod_entrega=?',[codEntrega]);await conexao.commit();res.status(201).json(entrega[0]);}catch(err){await conexao.rollback();console.error(err);res.status(500).json({erro:'Erro ao validar entrega'});}finally{conexao.release();} };
+exports.avisarPedidoPronto = async (req, res) => {
+  const codPedido = parseInt(req.params.codPedido, 10);
+  if (!Number.isInteger(codPedido) || codPedido < 1) {
+    return res.status(400).json({ erro: 'Pedido inválido' });
+  }
+
+  try {
+    const [pedidos] = await db.query(`
+      SELECT p.cod_pedido, c.nome AS nome_cliente
+      FROM Pedido p
+      LEFT JOIN Cliente c ON c.cod_cliente = p.fk_Cliente_cod_cliente
+      WHERE p.cod_pedido = ?
+      LIMIT 1
+    `, [codPedido]);
+
+    if (!pedidos.length) {
+      return res.status(404).json({ erro: 'Pedido não encontrado' });
+    }
+
+    const detalhes = await lerDetalhes().catch(() => ({}));
+    const info = detalhes[codPedido] || {};
+
+    if (info.notificacao_conclusao_enviada === true) {
+      return res.status(409).json({ erro: 'A notificação de conclusão já foi enviada para este pedido' });
+    }
+
+    const emailCliente = String(info.email_cliente || '').trim();
+
+    if (!emailCliente) {
+      return res.status(400).json({ erro: 'Este pedido não possui um e-mail cadastrado' });
+    }
+
+    await enviarEmailPedidoPronto({
+      para: emailCliente,
+      nomeCliente: info.nome_cliente || pedidos[0].nome_cliente || 'cliente',
+      codPedido,
+    });
+
+    await salvarDetalhes(codPedido, {
+      ...info,
+      notificacao_conclusao_enviada: true,
+      notificacao_conclusao_data: new Date().toISOString(),
+    });
+
+    res.json({ enviado: true, cod_pedido: codPedido, email_cliente: emailCliente });
+  } catch (err) {
+    console.error('Erro ao enviar e-mail de pedido pronto:', err);
+    res.status(500).json({ erro: err.message || 'Erro ao enviar o e-mail' });
+  }
+};

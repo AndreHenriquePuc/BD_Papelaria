@@ -216,6 +216,8 @@ function criarLinha(i) {
   tr.appendChild(tdAvaliacao);
 
   const tdEntrega = document.createElement("td");
+  tdEntrega.className = "entrega-acoes";
+
   if (i.entrega) {
     const validada = document.createElement("strong");
     validada.className = "entrega-validada";
@@ -237,6 +239,36 @@ function criarLinha(i) {
     botaoEntrega.addEventListener("click", () => abrirEntrega(i.cod_pedido));
     tdEntrega.appendChild(botaoEntrega);
   }
+
+  if (i.notificacao_conclusao_enviada) {
+    const notificacao = document.createElement("strong");
+    notificacao.className = "entrega-validada notificacao-enviada";
+    notificacao.textContent = "Notificação enviada ✓";
+    tdEntrega.appendChild(notificacao);
+
+    if (i.notificacao_conclusao_data) {
+      const dataNotificacao = document.createElement("small");
+      dataNotificacao.textContent = new Date(i.notificacao_conclusao_data).toLocaleString("pt-BR");
+      tdEntrega.appendChild(dataNotificacao);
+    }
+  } else {
+    const botaoPronto = document.createElement("button");
+    botaoPronto.type = "button";
+    botaoPronto.className = "pronto-botao";
+    botaoPronto.textContent = "Informar conclusão do pedido";
+
+    if (!i.email_cliente) {
+      botaoPronto.disabled = true;
+      botaoPronto.title = "Este pedido não possui e-mail cadastrado";
+    } else {
+      botaoPronto.addEventListener("click", () => {
+        abrirConfirmacaoConclusao(i.cod_pedido, i.nome_cliente, botaoPronto);
+      });
+    }
+
+    tdEntrega.appendChild(botaoPronto);
+  }
+
   tr.appendChild(tdEntrega);
 
   return tr;
@@ -413,5 +445,56 @@ entregaForm.addEventListener("submit", async (event) => {
     entregaErro.textContent = err.message;
   } finally {
     entregaConfirmar.disabled = false;
+  }
+});
+
+const conclusaoDialog = document.getElementById("conclusao-dialog");
+const conclusaoForm = document.getElementById("conclusao-form");
+const conclusaoFechar = document.getElementById("conclusao-fechar");
+const conclusaoCancelar = document.getElementById("conclusao-cancelar");
+const conclusaoConfirmar = document.getElementById("conclusao-confirmar");
+const conclusaoMensagem = document.getElementById("conclusao-mensagem");
+const conclusaoMensagemPadrao = document.getElementById("conclusao-mensagem-padrao");
+let pedidoConclusaoAtual = null;
+
+function fecharConclusao() {
+  conclusaoDialog.close();
+  pedidoConclusaoAtual = null;
+}
+
+function abrirConfirmacaoConclusao(codPedido, nomeCliente, botao) {
+  pedidoConclusaoAtual = codPedido;
+  conclusaoMensagem.textContent = `Deseja realmente confirmar a conclusão do pedido #${codPedido}${nomeCliente ? ` do cliente ${nomeCliente}` : ""}?`;
+  conclusaoMensagemPadrao.value = `Olá, ${nomeCliente || "cliente"}!\n\nBoas notícias: o serviço do seu pedido de impressão #${codPedido} foi concluído e o pedido já está pronto para retirada na papelaria.\n\nNão se esqueça de informar o número do pedido no momento da retirada.\n\nAguardamos você na papelaria!`;
+  conclusaoDialog.showModal();
+}
+
+conclusaoFechar.addEventListener("click", fecharConclusao);
+conclusaoCancelar.addEventListener("click", fecharConclusao);
+
+conclusaoDialog.addEventListener("click", (event) => {
+  if (event.target === conclusaoDialog) fecharConclusao();
+});
+
+conclusaoForm.addEventListener("submit", async (event) => {
+  event.preventEventDefault?.();
+  event.preventDefault();
+  if (!pedidoConclusaoAtual) return;
+
+  conclusaoConfirmar.disabled = true;
+
+  try {
+    const resposta = await fetch(`/api/impressoes/${pedidoConclusaoAtual}/pronto`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token }
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.erro || "Não foi possível enviar o e-mail");
+
+    fecharConclusao();
+    await carregarHistorico();
+  } catch (err) {
+    alert(err.message);
+    conclusaoConfirmar.disabled = false;
   }
 });
