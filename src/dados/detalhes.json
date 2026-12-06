@@ -76,7 +76,7 @@
     "nome_cliente": "Andre Dias",
     "email_cliente": "andrehbdias@gmail.com",
     "telefone_cliente": "(31) 99595-6956",
-    "cpf": "121.231.231-23",
+    "cpf": "131.231.313-13",
     "logradouro": "Jose Magalhaes Barbosa",
     "numero": 49,
     "bairro": "Centro",
@@ -93,7 +93,9 @@
     "tamanho_papel": "Carta",
     "orientacao": "Paisagem",
     "margem_mm": 10,
-    "escala": 100
+    "escala": 100,
+    "notificacao_conclusao_enviada": true,
+    "notificacao_conclusao_data": "2026-12-06T20:04:11.610Z"
   },
   "5": {
     "nome_cliente": "Livia",
