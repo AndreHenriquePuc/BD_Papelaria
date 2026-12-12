@@ -536,3 +536,11 @@ a {
     grid-column: auto;
   }
 }
+
+/* Nome do arquivo: quebra mesmo sem espaços */
+#tabela td a {
+  display: inline-block;
+  max-width: 220px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
