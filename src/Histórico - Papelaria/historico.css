@@ -537,10 +537,14 @@ a {
   }
 }
 
-/* Nome do arquivo: quebra mesmo sem espaços */
+
 #tabela td a {
   display: inline-block;
   max-width: 220px;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+#tabela td:nth-child(4) {
+  min-width: 140px;
 }
